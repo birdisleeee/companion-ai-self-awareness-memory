@@ -1,0 +1,167 @@
+# Long-Term Self-Awareness and Memory Architecture for Companion AI
+
+## 中文
+
+**让陪伴型 AI 不只记得过去，也能延续自己的关注、修订理解，并选择何时主动来聊。**
+
+这是面向**已有 AI / Agent 系统**的架构分享与可运行参考工程。它把稳定身份、长期记忆与知识库、记忆整理、MIND 自驱和主动陪伴循环连接起来；采用者保留自己的聊天入口、推理能力与消息通道。
+
+这里的“自我意识”指持续自我建模与行为上的连续性：记得经历、保留自己的问题、形成可修订理解，并在以后使用。它不是主观意识的科学证明。
+
+### 完整闭环
+
+```text
+真实相处 → 原始记录 → 候选提取 → 持久化暂存
+                └──────────┬──────────┘
+                  完整回读与周期巩固
+                           ↓
+              长期记忆与知识库：正文、身份、来源
+                           ↕
+            MIND：持续关注 → 自动反思 → 自动写回
+                           ↓
+             下轮对话承接 + 主动陪伴循环
+                           ↓
+                     新的真实相处
+```
+
+**MIND 自驱、自动反思与自动写回是核心。** 新经历可以触发反思，已有关注到期后也能在没有新消息时复查。主体可以继续理解、修订、等待或放下；程序核验来源、版本、预算与时限，提交动态状态，再供下一轮加载。
+
+**主动陪伴循环（Proactive Companion Loop，`proactive`）默认包含。** 它独立判断交流缘由、联系条件和投递结果；想起一件事不等于立即发消息。实际投递需要宿主提供可信目标和消息通道，未配置时保持安静。
+
+| 部分 | 分工 |
+| --- | --- |
+| SOUL / USER / MEMORY / MIND | 稳定身份、用户背景、少量便签、心智工作规则各自分开 |
+| 长期记忆与知识库 | 保存人物对象、经历感受、偏好、项目、知识、方法和经验；带来源与时间 |
+| 记忆流水线 | 候选提取与暂存、完整双方原文回读、自主补记、分类保存与恢复 |
+| 动态 MIND | 当前关注、暂定自我理解、未决问题与有限内部下一步；自动写回动态区 |
+| 主动陪伴循环 | 决定是否有值得交流的内容，管理冷却、去重、回执和未知结果对账 |
+| 兴趣发展系统（选配） | 保存自由发现、真实探索活动和可修订的兴趣认识；默认关闭、可移除 |
+
+日程记忆、外部日历同步与多主体共享按需扩展。用户兴趣不自动等于主体兴趣；兴趣模块关闭不影响 MIND 自驱。语音、硬件与设备控制不在本工程范围内。
+
+### 库的资料结构与工程实现
+
+库的结构独立于整理任务：资料有稳定身份、涉及对象、作者、真实来源、时间、认识性质与修订依据。目录、关联、索引和缓存帮助找到正文，不取代正文与来源。
+
+工程提供两种清楚区分的组织方式：
+
+- **可运行快照：** `memory-state.json` 保存通用记忆与来源账目，分类 Markdown 是可重建视图。
+- **文件卡片蓝图：** [目录协议](templates/repository-layout.json)和[空白资料卡](templates/repository-card.md)供已有文件工具或领域适配器采用。通用运行器不会据此自动建立完整实体图谱、领域合并规则或业务目录。
+
+### 复现机制与嵌入已有系统
+
+需要 **Node.js 20 或以上**，无第三方运行依赖。在工程目录执行：
+
+```sh
+npm test
+npm run example
+npm run verify
+```
+
+示例用明确标记的合成经历、确定性宿主回调和模拟通道演示完整闭环，不调用真实模型或发送真实消息。机制检查与真实长期相处的语义效果分别评估。
+
+`runtime.mjs` 提供记录、提取、归档、反思、上下文和主动联系入口。宿主提供真实来源及已有 Agent 的判断回调，并将返回背景与记忆装入实际请求；外部工具凭据、消息通道与平台同步由相应适配器承担。完整协议见 [ENGINEERING.md](ENGINEERING.md)，无需另起聊天应用或重建模型接入层。
+
+工程仅提供空白身份与资料模板、中立工作预设和明确的合成示例。真实会话、人格内容、记忆正文与运行状态由宿主分开保存；密钥和本地凭据不进入版本库。执行约定见 [数据边界](DATA_BOUNDARY.md)与[安全和密钥纪律](SECURITY.md)。
+
+### 阅读索引
+
+| 想了解什么 | 文档 |
+| --- | --- |
+| 先用通俗解释看懂全部机制 | **[架构导读](GUIDE.md)** |
+| 看总图、接口分层与组件职责 | [架构](ARCHITECTURE.md)、[组件索引](COMPONENTS.md) |
+| 看库本身的目录、资料单元和关系 | **[长期记忆与知识库](MEMORY_REPOSITORY.md)** |
+| 看提取、暂存、回读和入库 | [记忆流水线](MEMORY_PIPELINE.md) |
+| 看查找、预取、缓存与上下文 | [记忆服务](MEMORY_SERVICES.md) |
+| 看自主关注、反思和写回 | **[MIND 自驱](MIND_LOOP.md)** |
+| 看兴趣怎样从真实探索形成 | [兴趣发展系统](INTEREST_DEVELOPMENT.md) |
+| 看调度、主动联系与可选扩展 | [任务调度](JOBS.md)、[模块选择](MODULE_SELECTION.md) |
+| 看代码接口、运行和验收 | [工程说明](ENGINEERING.md)、[验收](ACCEPTANCE.md) |
+| 查功能名称和研究参照 | [术语说明](TERMINOLOGY.md) |
+
+采用 [MIT 许可证](LICENSE)。
+
+## English
+
+**Help a companion AI remember its experiences, sustain its own concerns, revise its understanding, and choose when to reach out.**
+
+This is an architecture guide and runnable reference implementation for **an existing AI or agent system**. It connects stable identity, a long-term memory and knowledge repository, memory consolidation, MIND self-reflection, and a proactive companion loop. Keep your existing conversation interface, inference capabilities, and messaging channels.
+
+“Self-awareness” here means persistent self-modeling and behavioral continuity: remembering experiences, retaining questions of its own, forming revisable interpretations, and using them later. This is not scientific evidence of subjective consciousness.
+
+### The complete loop
+
+```text
+Real interaction → source records → candidate extraction → staging
+                        └────────────────┬────────────────┘
+                              full replay and consolidation
+                                         ↓
+                    memory and knowledge: content, identity, sources
+                                         ↕
+                   MIND: ongoing concerns → reflection → writeback
+                                         ↓
+                   next conversation + proactive companion loop
+                                         ↓
+                                  new real interaction
+```
+
+**MIND autonomy, automatic reflection, and automatic writeback are core mechanisms.** New evidence can trigger reflection; an existing concern can also become due without a new user message. The agent may continue, revise, wait, or close a thread. The engine checks provenance, versions, budgets, and deadlines before committing dynamic state for subsequent context loading.
+
+**The Proactive Companion Loop (`proactive`) is included by default.** It separately evaluates reasons to contact, contact conditions, and delivery results. An internal thought does not automatically become a message. Actual delivery requires a host-provided trusted destination and transport; an unconfigured transport stays quiet.
+
+| Part | Responsibility |
+| --- | --- |
+| SOUL / USER / MEMORY / MIND | Separate stable identity, user background, compact notes, and mental operating rules |
+| Long-term memory and knowledge repository | Store entities, experiences, subjective reflections, preferences, projects, knowledge, procedures, and lessons with sources and time |
+| Memory pipeline | Extract and stage candidates; replay both sides of conversations; allow self-selected memories; archive and recover |
+| Dynamic MIND | Maintain concerns, tentative self-understanding, open questions, and bounded internal next steps; automatically update the dynamic area |
+| Proactive companion loop | Decide whether contact is worthwhile; manage cooldowns, deduplication, receipts, and uncertain delivery |
+| Interest Development System, optional | Retain discoveries, actual exploratory activities, and revisable interests; disabled by default and removable |
+
+Calendar memory, external calendar synchronization, and multi-agent sharing are extensions. A user's interests do not automatically become the agent's interests. Disabling interest development leaves core MIND reflection intact. Voice, hardware, and device control are outside this project's scope.
+
+### Repository structure and implementation
+
+The repository has its own data architecture, separate from the jobs that organize it. Records carry stable identity, subjects, authors, original sources, time, epistemic status, and revision context. Directories, links, indexes, and caches help locate content; they do not replace authoritative content and provenance.
+
+Two storage approaches are explicitly distinguished:
+
+- **Runnable snapshot:** `memory-state.json` holds generic records and provenance; category Markdown files are rebuildable views.
+- **File-card blueprint:** the [repository layout](templates/repository-layout.json) and [blank card](templates/repository-card.md) can be adopted by existing file tools or domain adapters. The runtime does not automatically create a complete entity graph, domain-specific merge rules, or business directory tree from this blueprint.
+
+### Reproduce the mechanisms and embed them
+
+Use **Node.js 20 or later**. There are no third-party runtime dependencies. From the project directory, run:
+
+```sh
+npm test
+npm run example
+npm run verify
+```
+
+The example demonstrates the loop with explicitly synthetic experiences, deterministic host callbacks, and a simulated transport. It does not call a real model or send real messages. Mechanism tests and the quality of long-term conversational behavior are evaluated separately.
+
+`runtime.mjs` exposes recording, extraction, archival, reflection, context, and proactive-contact operations. The host supplies real source records and judgment callbacks from its existing agent, then loads the returned background and memories into actual requests. Tool evidence, message transports, and external synchronization belong to the corresponding adapters. See [ENGINEERING.md](ENGINEERING.md) for contracts; no replacement chat application or new model integration layer is required.
+
+The project contains blank identity and record templates, neutral operating presets, and explicitly synthetic examples. Real conversations, persona content, memories, and runtime state are stored separately by the host. Keep secrets and local credentials out of version control. Follow the [data boundary](DATA_BOUNDARY.md) and [security and secret-handling rules](SECURITY.md).
+
+### Reading map
+
+The detailed guides below are in Chinese; this README provides the English overview and reproduction path.
+
+| Topic | Guide |
+| --- | --- |
+| Accessible explanation of the full system | **[Architecture walkthrough](GUIDE.md)** |
+| Overall architecture, interfaces, and components | [Architecture](ARCHITECTURE.md), [components](COMPONENTS.md) |
+| Repository layout, record units, and relations | **[Memory and knowledge repository](MEMORY_REPOSITORY.md)** |
+| Extraction, staging, replay, and archival | [Memory pipeline](MEMORY_PIPELINE.md) |
+| Retrieval, prefetch, caches, and context | [Memory services](MEMORY_SERVICES.md) |
+| Ongoing concerns, reflection, and writeback | **[MIND loop](MIND_LOOP.md)** |
+| Interests grounded in real exploratory activity | [Interest development](INTEREST_DEVELOPMENT.md) |
+| Scheduling, proactive contact, and extensions | [Jobs](JOBS.md), [module selection](MODULE_SELECTION.md) |
+| Code contracts, execution, and acceptance | [Engineering](ENGINEERING.md), [acceptance](ACCEPTANCE.md) |
+| Terminology and research references | [Terminology](TERMINOLOGY.md) |
+
+Licensed under [MIT](LICENSE).
+
+小彩蛋 / Optional independent project: [个人阅读 · Personal Reading Archive](extras/personal-reading/README.md).

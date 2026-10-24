@@ -1,0 +1,18 @@
+{
+  "enabled": true,
+  "timezone": "UTC",
+  "contactWindow": { "start": "09:00", "end": "21:00" },
+  "quietPeriodMs": 1800000,
+  "cooldownMs": 21600000,
+  "maxAttemptsPerDay": 2,
+  "reasonWindowMs": 86400000,
+  "outboxTtlMs": 1800000,
+  "composeTimeoutMs": 30000,
+  "deliveryTimeoutMs": 30000,
+  "validationTimeoutMs": 10000,
+  "lookupTimeoutMs": 10000,
+  "lookupIntervalMs": 60000,
+  "reservationLeaseMs": 60000,
+  "sendingLeaseMs": 60000,
+  "maxMessageChars": 1600
+}

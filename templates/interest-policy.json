@@ -1,0 +1,14 @@
+{
+  "enabled": false,
+  "minIntervalMs": 21600000,
+  "maxIntervalMs": 1209600000,
+  "maxCyclesPer24h": 2,
+  "maxInterests": 6,
+  "maxClosedThreads": 64,
+  "developmentTimeoutMs": 60000,
+  "maxEvidenceItems": 64,
+  "maxEvidenceChars": 32000,
+  "maxContextDiscoveries": 32,
+  "maxContextActivities": 32,
+  "maxContextRecordChars": 32000
+}

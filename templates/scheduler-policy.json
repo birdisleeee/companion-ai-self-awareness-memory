@@ -1,0 +1,12 @@
+{
+  "timezone": "UTC",
+  "jobTimeoutMs": 180000,
+  "leaseMs": 240000,
+  "maxReceipts": 512,
+  "lanes": {
+    "extract": { "enabled": true, "intervalMs": 900000 },
+    "archive": { "enabled": true, "localTime": "02:00" },
+    "reflect": { "enabled": true, "intervalMs": 3600000 },
+    "proactive": { "enabled": true, "intervalMs": 900000 }
+  }
+}

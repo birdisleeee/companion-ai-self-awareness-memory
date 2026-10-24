@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Persisted memory candidate",
+  "description": "Canonical candidate assigned by the memory pipeline. Callbacks return category, text, sourceRefs and epistemicStatus; identity, scope, lifecycle and digest are program-owned.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "category", "text", "sourceRefs", "epistemicStatus", "fingerprint", "batchId", "scope", "status", "createdAt"],
+  "properties": {
+    "id": { "$ref": "#/$defs/id" },
+    "category": { "enum": ["experience", "profile", "commitment", "lesson", "knowledge", "reflection", "schedule"] },
+    "text": { "type": "string", "minLength": 1, "maxLength": 12000 },
+    "sourceRefs": { "type": "array", "minItems": 1, "maxItems": 100, "uniqueItems": true, "items": { "$ref": "#/$defs/id" } },
+    "epistemicStatus": { "enum": ["reported", "observed", "subjective", "inference"] },
+    "fingerprint": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "batchId": { "$ref": "#/$defs/id" },
+    "scope": { "$ref": "#/$defs/id" },
+    "status": { "enum": ["staged", "pending", "archived", "skipped", "invalidated"] },
+    "createdAt": { "type": "string", "format": "date-time" },
+    "handledAt": { "type": "string", "format": "date-time" },
+    "archiveBatchId": { "$ref": "#/$defs/id" }
+  },
+  "$defs": { "id": { "type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,159}$" } },
+  "$comment": "Runtime validation additionally checks scope, source existence and role, activity, category policy, fingerprints, lifecycle and atomic persistence. Schema alone cannot validate provenance or semantic truth."
+}

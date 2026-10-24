@@ -1,0 +1,30 @@
+{
+  "memory": {
+    "batchSize": 100,
+    "pageSize": 25,
+    "archiveEventLimit": 100,
+    "callbackTimeoutMs": 60000,
+    "retryAfterMs": 60000,
+    "maxAttempts": 3
+  },
+  "mind": {
+    "minIntervalMs": 3600000,
+    "maxIntervalMs": 604800000,
+    "maxCyclesPer24h": 4,
+    "maxFocuses": 3,
+    "maxUnderstanding": 6,
+    "maxQuestions": 6,
+    "reflectionTimeoutMs": 60000
+  },
+  "proactive": {
+    "enabled": true,
+    "timezone": "UTC",
+    "contactWindow": { "start": "09:00", "end": "21:00" },
+    "quietPeriodMs": 1800000,
+    "cooldownMs": 21600000,
+    "maxAttemptsPerDay": 2
+  },
+  "context": { "maxEvidenceItems": 128, "maxEvidenceChars": 64000, "maxInterestRecordChars": 16000 },
+  "interests": { "minIntervalMs": 21600000, "maxCyclesPer24h": 2, "maxInterests": 6 },
+  "modules": { "calendar": false, "multiAgent": false, "interests": false }
+}

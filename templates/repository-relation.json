@@ -1,0 +1,19 @@
+{
+  "stableId": "",
+  "relationType": "",
+  "fromRef": { "stableId": "", "kind": "" },
+  "toRef": { "stableId": "", "kind": "" },
+  "subjectRefs": [],
+  "author": { "id": "", "type": "" },
+  "sourceRefs": [],
+  "epistemicStatus": "",
+  "occurredAt": null,
+  "recordedAt": "",
+  "validFrom": null,
+  "validTo": null,
+  "revision": 0,
+  "supersedes": [],
+  "status": "",
+  "links": [],
+  "note": ""
+}

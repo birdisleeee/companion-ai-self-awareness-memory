@@ -1,0 +1,207 @@
+{
+  "schemaVersion": 1,
+  "name": {
+    "zh": "长期记忆与知识库",
+    "en": "Long-term Memory and Knowledge Repository"
+  },
+  "purpose": "单主体资料库的逻辑分区、资料单元、来源与引用蓝图；不预填身份、对象或经历。",
+  "pathBase": "所有逻辑路径相对于宿主选择的私有 repository 根目录。花括号表示宿主分配的稳定身份或实际日期。",
+  "physicalImplementations": {
+    "runnable_snapshot": {
+      "mode": "implemented",
+      "canonicalPath": "memory/memory-state.json",
+      "canonicalCollections": {
+        "events": "带稳定来源身份的原始用户与助手记录",
+        "candidates": "候选及 staged、pending、archived、skipped、invalidated 状态",
+        "memories": "通用分类的正式记忆正文与来源",
+        "provenance": "正式记忆与原始来源、候选、提交批次之间的凭据",
+        "deltas": "向其他模块同步有效新增与来源撤回的增量",
+        "audit": "处理与提交记录，不作为生活经历自动注入",
+        "extraction": "候选提取批次、分页和独立进度",
+        "archive": "完整回读工作单、归档状态和独立进度"
+      },
+      "generatedViews": [
+        "memory/pending.md",
+        "memory/progress.json",
+        "memory/archive/{category}.md"
+      ],
+      "categories": ["experience", "profile", "commitment", "lesson", "knowledge", "reflection", "schedule"],
+      "categoryPolicy": "schedule 仅在日程记忆模块启用时接受；分类 Markdown 为可重建投影，不能通过编辑它绕过规范状态。",
+      "scope": "可运行的轻量保存方式；不自动生成下方全部人物、实体或项目目录。"
+    },
+    "file_based_blueprint": {
+      "mode": "blueprint",
+      "generatedAutomatically": false,
+      "logicalAreasField": "logicalAreas",
+      "canonicalUnit": "宿主领域适配器管理的资料卡、经历正文和原始材料；稳定 ID 与来源关系独立于文件名。",
+      "adapterContract": [
+        "按领域选择必要目标，不把一条内容复制到所有分区。",
+        "校验稳定身份、资料主体、作者、原始来源、认识性质和有效时间。",
+        "提交前读实际旧资料，区分新增、变化、纠正和不确定。",
+        "按稳定目标原子保存，并读回真实结果；多文件目标逐项保留提交凭据。",
+        "保存成功后再更新目录和可重建检索索引；缓存不反写资料正文。"
+      ],
+      "boundary": "这是可复用的文件组织蓝图；专用实体消歧、健康合并、项目保存由采用者的领域适配器完成。"
+    }
+  },
+  "fieldConventions": {
+    "stableId": "资料单元稳定身份；重命名或移动文件不改变身份。",
+    "subjectRefs": "资料涉及的人物、实体或项目等稳定身份；不同于撰写者。",
+    "author": { "id": "撰写或形成这份记录的主体稳定身份", "type": ["agent", "person"] },
+    "sourceRefs": "真实原始来源身份数组，例如实际消息、工具回执或原始材料记录；资料卡互相引用另放 links，不能用相似标题、兴趣卡或反思自述替代原始来源。",
+    "epistemicStatus": ["reported", "observed", "subjective", "inference"],
+    "epistemicMeaning": "分别表示来源报告、对已交付材料的观察、作者自己的主观理解、暂定推断；任何标签本身都不证明外部行动已经完成。",
+    "occurredAt": "所记事件实际发生或被报告发生的时间；不确定时留空并注明，不能用归档时刻代替。",
+    "recordedAt": "此资料单元实际保存的带时区 ISO 时间。",
+    "validFrom": "这项信息开始适用的时间；不确定时留空。",
+    "validTo": "这项信息结束适用的时间；未知或仍适用时留空。",
+    "revision": "资料单元单调递增版本。",
+    "supersedes": "本版本明确订正或承接的旧资料身份；保留旧材料及关系，不静默改写过去。",
+    "status": ["active", "superseded", "withdrawn", "archived"],
+    "links": "有类型的资料引用；至少包含 relation 和 targetId。引用本身无需图数据库，也不扩大访问或工具权限。"
+  },
+  "logicalAreas": [
+    {
+      "id": "source-records",
+      "mode": "blueprint",
+      "pathPattern": ["sources/conversations/{sessionId}/{sourceId}.json", "sources/materials/{materialId}/"],
+      "unit": "一条原始记录或一份原始材料及其元数据",
+      "refs": ["sourceId", "sessionId", "materialId", "author", "subjectRefs"],
+      "genericCategories": [],
+      "adapterResponsibilities": "可沿用宿主现有会话库或材料库，不强制复制；保持身份、角色、时间、正文和访问范围，可按来源回读。"
+    },
+    {
+      "id": "person-basic-profile",
+      "mode": "blueprint",
+      "pathPattern": ["persons/{personId}/basic.md"],
+      "unit": "一个人的明确基本资料与适用时间",
+      "refs": ["personId", "sourceRefs"],
+      "genericCategories": ["profile"],
+      "adapterResponsibilities": "按字段比较来源与有效期，保留变化和订正；人物资料对象与记录作者分开，不从主观反思补全未知资料。"
+    },
+    {
+      "id": "person-entity-card",
+      "mode": "blueprint",
+      "pathPattern": ["persons/{personId}/entity.md"],
+      "unit": "一个人物对象的身份卡、别名与其他资料入口",
+      "refs": ["personId", "subjectRefs", "links"],
+      "genericCategories": ["profile"],
+      "adapterResponsibilities": "维护稳定人物身份、别名与资料引用；同名不自动合并，关系判断保留来源和不确定性。"
+    },
+    {
+      "id": "person-experiences",
+      "mode": "blueprint",
+      "pathPattern": ["persons/{personId}/experiences/{YYYY-MM-DD}/{entryId}.md"],
+      "unit": "一次有时间、经过、作者感受与保留理由的经历",
+      "refs": ["entryId", "personId", "author", "sourceRefs", "links"],
+      "genericCategories": ["experience", "reflection"],
+      "adapterResponsibilities": "日期用于定位而非充当唯一身份；多人物经历共用 stableId 与来源关系，不重复声称发生多次。事实、作者感受和推断分别标明。"
+    },
+    {
+      "id": "person-health",
+      "mode": "blueprint",
+      "pathPattern": ["persons/{personId}/health/overview.md", "persons/{personId}/health/facts/{YYYY-MM-DD}.md", "persons/{personId}/health/materials/{materialId}/"],
+      "unit": "健康导航总览、按日事实记录、原始医疗材料与其元数据",
+      "refs": ["personId", "materialId", "sourceRefs", "links"],
+      "genericCategories": ["profile", "experience", "knowledge"],
+      "adapterResponsibilities": "总览指向按日事实和原始材料；同日条目按来源合并，区分自述、医疗原文、建议与实际发生，不把摘要替代原始材料。"
+    },
+    {
+      "id": "independent-entities",
+      "mode": "blueprint",
+      "pathPattern": ["entities/places/{placeId}.md", "entities/objects/{objectId}.md"],
+      "unit": "独立地点或物件的资料卡",
+      "refs": ["placeId", "objectId", "subjectRefs", "sourceRefs", "links"],
+      "genericCategories": ["profile", "knowledge"],
+      "adapterResponsibilities": "实体独立于某个人的目录存在，人物通过稳定引用关联；别名消歧和属性变化有依据，路径相同或标题相近不自动视为同一对象。"
+    },
+    {
+      "id": "thematic-preferences",
+      "mode": "blueprint",
+      "pathPattern": ["preferences/themes/{themeId}.md"],
+      "unit": "一个主题下有对象、观察与适用时间的偏好记录",
+      "refs": ["themeId", "subjectRefs", "sourceRefs", "links"],
+      "genericCategories": ["profile"],
+      "adapterResponsibilities": "主题与人物以引用连接，保留偏好变化；用户偏好不直接转换成主体兴趣，也不以固定提及次数自动确认。"
+    },
+    {
+      "id": "projects",
+      "mode": "blueprint",
+      "pathPattern": ["projects/{projectId}/overview.md", "projects/{projectId}/decisions/{decisionId}.md", "projects/{projectId}/progress/{YYYY-MM-DD}.md", "projects/{projectId}/people.md", "projects/{projectId}/index.md"],
+      "unit": "项目总览、具体决定、按期进展、参与者引用与导航",
+      "refs": ["projectId", "decisionId", "subjectRefs", "sourceRefs", "links"],
+      "genericCategories": ["knowledge", "commitment", "lesson", "experience"],
+      "adapterResponsibilities": "总览只提炼当前有效背景；决定保留理由和来源，进展区分计划与真实结果，参与者引用已有对象身份，索引指向实际资料。"
+    },
+    {
+      "id": "knowledge-and-manuals",
+      "mode": "blueprint",
+      "pathPattern": ["knowledge/{topicId}.md", "manuals/{manualId}.md"],
+      "unit": "一份有来源的知识说明或操作手册",
+      "refs": ["topicId", "manualId", "sourceRefs", "links"],
+      "genericCategories": ["knowledge", "lesson"],
+      "adapterResponsibilities": "保留知识来源、版本与适用条件；手册是参考材料，不授予工具权限，不把会操作误写为已执行。"
+    },
+    {
+      "id": "commitments-and-development",
+      "mode": "blueprint",
+      "pathPattern": ["self-development/commitments/{entryId}.md", "self-development/lessons/{entryId}.md", "self-development/behavior/{entryId}.md"],
+      "unit": "一项明确约定、一条有依据的教训或一份行为改进记录",
+      "refs": ["entryId", "author", "subjectRefs", "sourceRefs", "links"],
+      "genericCategories": ["commitment", "lesson", "reflection"],
+      "adapterResponsibilities": "区分约定、观察与暂定改进方向，保留修订依据；可供 MIND 比较，不自动修改稳定身份或工具权限。"
+    },
+    {
+      "id": "calendar",
+      "mode": "blueprint",
+      "optional": true,
+      "pathPattern": ["calendar/events/{eventId}.md"],
+      "unit": "一项日期明确的安排与其变化",
+      "refs": ["eventId", "subjectRefs", "sourceRefs", "links"],
+      "genericCategories": ["schedule"],
+      "adapterResponsibilities": "聊天归档与外部日历同步是独立入口；外部服务保留自己的事件身份与版本，讨论、确认、取消、完成分开，不把记入档案当成提醒已创建。"
+    },
+    {
+      "id": "provenance",
+      "mode": "blueprint",
+      "pathPattern": ["provenance/{receiptId}.json"],
+      "unit": "一次真实提交的来源、目标、版本与读回凭据",
+      "refs": ["receiptId", "sourceRefs", "targetStableIds", "revisions"],
+      "genericCategories": [],
+      "adapterResponsibilities": "凭据来自实际程序提交结果，不由生成文本宣称成功；支持追溯与中断恢复，不作为主体生活经历自动注入。"
+    },
+    {
+      "id": "directory-catalogue",
+      "mode": "blueprint",
+      "pathPattern": ["catalogue/{domainId}.md"],
+      "unit": "人物、实体、主题或项目资料的导航目录",
+      "refs": ["stableId", "path", "revision", "links"],
+      "genericCategories": [],
+      "adapterResponsibilities": "目录只定位真实目标，资料正文与来源仍为权威；保存后核对目录引用，重命名时保留稳定身份，目录不等于检索索引。"
+    },
+    {
+      "id": "search-indexes",
+      "mode": "blueprint",
+      "pathPattern": ["indexes/search/{indexName}/"],
+      "unit": "从允许资料重建的词项、全文或向量检索索引",
+      "refs": ["stableId", "sourceRevision", "indexVersion"],
+      "genericCategories": [],
+      "adapterResponsibilities": "记录覆盖范围与对应资料版本；删除或失效传递到索引，命中仍需读取正文。索引可重建，不反向覆盖正式资料。"
+    },
+    {
+      "id": "context-cache",
+      "mode": "blueprint",
+      "pathPattern": ["cache/{cacheKey}.json"],
+      "unit": "有来源、版本与有效期的临时上下文包",
+      "refs": ["stableId", "sourceRevision", "expiresAt"],
+      "genericCategories": [],
+      "adapterResponsibilities": "缓存与目录、索引、正式记忆分开；过期或来源变化就重建，不能作为记忆保存成功或实际请求已加载的凭据。"
+    }
+  ],
+  "templateRules": [
+    "空模板中的空字符串、空数组与 null 是未填写位置，不表示已确认的事实或可直接提交的有效对象。",
+    "sourceRefs 必须解析到允许访问的真实原始记录；资料关系用稳定引用表示，不要求图数据库。",
+    "资料库保存经历、知识与来源；MIND 和可选兴趣发展状态保留各自的运行状态，不作为资料库事实来源自动倒灌。",
+    "单主体保留基本私有权限、原子保存、必要写入锁和来源凭据；跨身份共享作为独立选配层。"
+  ]
+}
