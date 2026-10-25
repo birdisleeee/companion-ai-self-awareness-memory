@@ -14,6 +14,8 @@ flowchart TD
   R[相关旧记忆] --> C
   C --> D[领域路由与分类保存]
   D --> K[长期记忆与知识库]
+  K -.-> Z[归档后知识整合：宿主扩展]
+  Z -.-> K
   K --> R
   K --> Q[检索与上下文准备]
   L --> Q
@@ -38,6 +40,8 @@ flowchart TD
 主动陪伴默认纳入闭环，内部反思和对外投递分别受控。MIND 决定自己继续理解什么，投递层判断此刻是否适合联系。
 
 图中的长期记忆与知识库有独立的资料结构：人物与对象、经历、项目、知识与方法、来源与关联。它的内部图、目录协议和空卡见 [MEMORY_REPOSITORY.md](MEMORY_REPOSITORY.md)。写入流程见 [MEMORY_PIPELINE.md](MEMORY_PIPELINE.md)，找回和上下文服务见 [MEMORY_SERVICES.md](MEMORY_SERVICES.md)。
+
+图同时画出可由宿主采用的接点。旧资料补读、专用领域保存与[归档后知识整合](POST_ARCHIVAL_INTEGRATION.md)需要相应适配器；不能把总体架构图当作当前代码全部内置能力。实际实现范围见 [ENGINEERING.md](ENGINEERING.md)。
 
 ## 2. 五个数据层
 

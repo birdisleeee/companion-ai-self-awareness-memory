@@ -14,6 +14,8 @@
 
 真实会话与工具原始回执、人格与用户资料、记忆正文、动态 MIND、兴趣发现与活动、联系目标与投递账目，以及运行日志、来源凭据、缓存、检索索引和备份。它们都是运行数据，不因文件是 Markdown 或 JSON 就变成可分享的架构。
 
+访问受限的工程仓库也遵守这一分离。说明中的消息、引文、编号、时间和校验值必须留空或从零合成；不能将真实聊天换名、截短、改写或只保留其哈希后当作可分享示例。跨任务交接只传字段、接口和机制，不附真实消息或运行证据正文。
+
 ```text
 架构工程目录                         外置私有运行目录
 代码 / 文档 / 空模板 / 合成示例       真实来源 / 身份 / 记忆 / 动态状态
@@ -57,6 +59,8 @@ This project shares mechanisms and structure. Adopters keep real runtime informa
 ### What belongs outside the project
 
 Real conversations and original tool receipts; persona and user profiles; memory content; dynamic MIND state; interest discoveries and activities; contact destinations and delivery records; and runtime logs, provenance receipts, caches, search indexes, and backups. These remain runtime data regardless of whether their files use Markdown or JSON.
+
+Apply this separation to access-restricted project repositories as well. Example messages, quotations, identifiers, timestamps, and checksums must be blank or created from scratch. Renaming, shortening, paraphrasing, or hashing real conversations does not turn them into shareable fixtures. Transfer schemas, interfaces, and mechanisms between tasks without real message content or operational evidence bodies.
 
 ```text
 Architecture directory                  Separate private runtime directory

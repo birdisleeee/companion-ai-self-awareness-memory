@@ -48,6 +48,8 @@
 - **可运行快照：** `memory-state.json` 保存通用记忆与来源账目，分类 Markdown 是可重建视图。
 - **文件卡片蓝图：** [目录协议](templates/repository-layout.json)和[空白资料卡](templates/repository-card.md)供已有文件工具或领域适配器采用。通用运行器不会据此自动建立完整实体图谱、领域合并规则或业务目录。
 
+工程协议另行展开[消息编号与原文追溯](SOURCE_PROVENANCE.md)、[事实与证据判断](FACT_ASSESSMENT.md)、[归档后知识整合](POST_ARCHIVAL_INTEGRATION.md)。每份协议区分现有代码和宿主扩展；逐句引文、领域订正和下游整合不会因阅读文档自动成为运行器功能。
+
 ### 复现机制与嵌入已有系统
 
 需要 **Node.js 20 或以上**，无第三方运行依赖。在工程目录执行：
@@ -72,6 +74,9 @@ npm run verify
 | 看总图、接口分层与组件职责 | [架构](ARCHITECTURE.md)、[组件索引](COMPONENTS.md) |
 | 看库本身的目录、资料单元和关系 | **[长期记忆与知识库](MEMORY_REPOSITORY.md)** |
 | 看提取、暂存、回读和入库 | [记忆流水线](MEMORY_PIPELINE.md) |
+| 看每条消息的编号、原文和精确引用 | [消息与来源协议](SOURCE_PROVENANCE.md) |
+| 看事实怎样判定，矛盾和订正怎样处理 | [事实判断协议](FACT_ASSESSMENT.md) |
+| 接入归档后的旧资料整理和关系维护 | [归档后知识整合协议](POST_ARCHIVAL_INTEGRATION.md) |
 | 看查找、预取、缓存与上下文 | [记忆服务](MEMORY_SERVICES.md) |
 | 看自主关注、反思和写回 | **[MIND 自驱](MIND_LOOP.md)** |
 | 看兴趣怎样从真实探索形成 | [兴趣发展系统](INTEREST_DEVELOPMENT.md) |
@@ -129,6 +134,8 @@ Two storage approaches are explicitly distinguished:
 - **Runnable snapshot:** `memory-state.json` holds generic records and provenance; category Markdown files are rebuildable views.
 - **File-card blueprint:** the [repository layout](templates/repository-layout.json) and [blank card](templates/repository-card.md) can be adopted by existing file tools or domain adapters. The runtime does not automatically create a complete entity graph, domain-specific merge rules, or business directory tree from this blueprint.
 
+Detailed contracts cover [message identity and source tracing](SOURCE_PROVENANCE.md), [evidence-based claim assessment](FACT_ASSESSMENT.md), and [post-archival knowledge integration](POST_ARCHIVAL_INTEGRATION.md). Each separates implemented behavior from host extensions. Exact quotation spans, domain corrections, and downstream integration require explicit host implementations.
+
 ### Reproduce the mechanisms and embed them
 
 Use **Node.js 20 or later**. There are no third-party runtime dependencies. From the project directory, run:
@@ -155,6 +162,9 @@ The detailed guides below are in Chinese; this README provides the English overv
 | Overall architecture, interfaces, and components | [Architecture](ARCHITECTURE.md), [components](COMPONENTS.md) |
 | Repository layout, record units, and relations | **[Memory and knowledge repository](MEMORY_REPOSITORY.md)** |
 | Extraction, staging, replay, and archival | [Memory pipeline](MEMORY_PIPELINE.md) |
+| Message identity, original text, and exact citations | [Source provenance](SOURCE_PROVENANCE.md) |
+| Evidence, conflicting claims, and corrections | [Claim assessment](FACT_ASSESSMENT.md) |
+| Connecting downstream record and relation maintenance | [Post-archival integration](POST_ARCHIVAL_INTEGRATION.md) |
 | Retrieval, prefetch, caches, and context | [Memory services](MEMORY_SERVICES.md) |
 | Ongoing concerns, reflection, and writeback | **[MIND loop](MIND_LOOP.md)** |
 | Interests grounded in real exploratory activity | [Interest development](INTEREST_DEVELOPMENT.md) |
