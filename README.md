@@ -37,7 +37,7 @@
 | 主动陪伴循环 | 决定是否有值得交流的内容，管理冷却、去重、回执和未知结果对账 |
 | 兴趣发展系统（选配） | 保存自由发现、真实探索活动和可修订的兴趣认识；默认关闭、可移除 |
 
-日程记忆、外部日历同步与多主体共享按需扩展。用户兴趣不自动等于主体兴趣；兴趣模块关闭不影响 MIND 自驱。语音、硬件与设备控制不在本工程范围内。
+日程记忆、外部日历同步与多主体共享按需扩展。用户兴趣不自动等于主体兴趣；兴趣模块关闭不影响 MIND 自驱。语音、硬件与设备控制不在本工程范围内。本仓库分享的是完整架构的一部分：记忆管线（候选提取与周期巩固）、MIND 自驱与主动陪伴循环为核心；人物实体归集等任务不在本参考实现内。
 
 ### 库的资料结构与工程实现
 
@@ -118,7 +118,7 @@ Real interaction → source records → candidate extraction → staging
 | Proactive companion loop | Decide whether contact is worthwhile; manage cooldowns, deduplication, receipts, and uncertain delivery |
 | Interest Development System, optional | Retain discoveries, actual exploratory activities, and revisable interests; disabled by default and removable |
 
-Calendar memory, external calendar synchronization, and multi-agent sharing are extensions. A user's interests do not automatically become the agent's interests. Disabling interest development leaves core MIND reflection intact. Voice, hardware, and device control are outside this project's scope.
+Calendar memory, external calendar synchronization, and multi-agent sharing are extensions. A user's interests do not automatically become the agent's interests. Disabling interest development leaves core MIND reflection intact. Voice, hardware, and device control are outside this project's scope. This repository shares part of the full architecture: the memory pipeline (candidate extraction and periodic consolidation), the MIND reflection loop, and the proactive companionship loop form the core; person-entity consolidation and similar jobs are not part of this reference implementation.
 
 ### Repository structure and implementation
 
