@@ -7,7 +7,7 @@ import { auditRelease } from './audit-release.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const allowedDirectories = new Set(['config', 'engine', 'example', 'reference', 'templates', 'tools', 'extras']);
-const allowedRootFiles = new Set(['.gitignore', 'LICENSE', 'package.json', 'runtime.mjs', 'runtime.test.mjs', 'runtime-interest.test.mjs']);
+const allowedRootFiles = new Set(['.gitignore', 'LICENSE', 'package.json', 'memory-runtime.mjs', 'memory-runtime.test.mjs', 'runtime.mjs', 'runtime.test.mjs', 'runtime-interest.test.mjs']);
 const files = [];
 function collect(directory) {
   for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
@@ -56,9 +56,11 @@ for (const file of files) {
   }
 }
 const policy = JSON.parse(fs.readFileSync(path.join(root, 'config/default.json'), 'utf8'));
-assert.equal(policy.proactive.enabled, true);
-assert.equal(policy.modules.calendar, false); assert.equal(policy.modules.multiAgent, false);
-assert.equal(policy.modules.interests, false);
+assert.equal(policy.modules.calendar, false);
+assert.ok(!Object.hasOwn(policy, 'proactive') && !Object.hasOwn(policy, 'mind'), 'Memory core cannot require wake or reflective state');
+assert.ok(policy.integration.deltaBatchSize > 0);
+const extensions = JSON.parse(fs.readFileSync(path.join(root, 'config/companion-extensions.json'), 'utf8'));
+assert.equal(extensions.modules.interests, false);
 const layout = JSON.parse(fs.readFileSync(path.join(root, 'templates/repository-layout.json'), 'utf8'));
 assert.deepEqual(layout.physicalImplementations.runnable_snapshot.categories, MEMORY_CATEGORIES);
 for (const key of Object.keys(layout.physicalImplementations.runnable_snapshot.canonicalCollections)) {
@@ -76,6 +78,7 @@ if (standaloneReadingMaterialsPresent) {
   assert.equal(addon.optional, true); assert.equal(addon.separateProject, true); assert.equal(addon.generatedAutomatically, false);
 }
 const mainPackage = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+assert.equal(mainPackage.main, './memory-runtime.mjs');
 assert.deepEqual(mainPackage.files.filter(item => item.startsWith('extras/')), ['extras/personal-reading/README.md', 'extras/personal-reading/LICENSE']);
 console.log(JSON.stringify({ publicFiles: files.length, localLinks, jsonFiles, standaloneReadingMaterialsPresent,
   checks: ['explicit file allowlist', 'generic credential and privacy patterns', 'package boundary', 'clean reading materials', 'local links', 'JSON syntax and local schema references', 'default modules', 'repository mapping', 'independent reading boundary'] }, null, 2));

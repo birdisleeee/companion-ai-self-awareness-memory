@@ -17,7 +17,15 @@ export const DEFAULT_SCHEDULE_POLICY = Object.freeze({
   })
 });
 
-const METHODS = Object.freeze({ extract: 'extractOnce', archive: 'archiveOnce', reflect: 'reflect', proactive: 'proactiveTick' });
+export const DEFAULT_MEMORY_SCHEDULE_POLICY = Object.freeze({
+  timezone: 'UTC', jobTimeoutMs: 180000, leaseMs: 240000, maxReceipts: 512,
+  lanes: Object.freeze({
+    extract: Object.freeze({ enabled: true, intervalMs: 15 * 60000 }),
+    archive: Object.freeze({ enabled: true, localTime: '02:00' }),
+    integrate: Object.freeze({ enabled: true, intervalMs: 60 * 60000 })
+  })
+});
+const METHODS = Object.freeze({ extract: 'extractOnce', archive: 'archiveOnce', integrate: 'integrateOnce', reflect: 'reflect', proactive: 'proactiveTick' });
 const LANES = Object.keys(METHODS);
 const clone = value => structuredClone(value);
 const check = (value, code) => { if (!value) throw new Error(code); };
@@ -31,13 +39,14 @@ function clockFor(at) {
   const start = time(at ?? new Date().toISOString()), monotonicStart = performance.now();
   return () => new Date(start + performance.now() - monotonicStart).toISOString();
 }
-function policyFor(overrides = {}) {
-  const p = { ...DEFAULT_SCHEDULE_POLICY, ...overrides, lanes: {} };
-  for (const lane of LANES) p.lanes[lane] = { ...DEFAULT_SCHEDULE_POLICY.lanes[lane], ...overrides.lanes?.[lane] };
+function policyFor(overrides = {}, defaults = DEFAULT_SCHEDULE_POLICY) {
+  const p = { ...defaults, ...overrides, lanes: {} }, lanes = Object.keys(defaults.lanes);
+  check(Object.keys(overrides.lanes ?? {}).every(lane => lanes.includes(lane)), 'UNKNOWN_SCHEDULE_LANE');
+  for (const lane of lanes) p.lanes[lane] = { ...defaults.lanes[lane], ...overrides.lanes?.[lane] };
   check(Number.isSafeInteger(p.jobTimeoutMs) && p.jobTimeoutMs > 0 && Number.isSafeInteger(p.leaseMs) && p.leaseMs > p.jobTimeoutMs, 'INVALID_SCHEDULE_BUDGET');
   check(Number.isSafeInteger(p.maxReceipts) && p.maxReceipts > 0, 'INVALID_RECEIPT_LIMIT');
   try { new Intl.DateTimeFormat('en', { timeZone: p.timezone }).format(); } catch { throw new Error('INVALID_TIMEZONE'); }
-  for (const lane of LANES) {
+  for (const lane of lanes) {
     const job = p.lanes[lane];
     check(typeof job.enabled === 'boolean', 'INVALID_SCHEDULE_POLICY');
     if (lane === 'archive') check(typeof job.localTime === 'string' && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(job.localTime), 'INVALID_DAILY_TIME');
@@ -190,7 +199,7 @@ async function invoke(runtime, lane, row, at, policy) {
 }
 
 export class CompanionScheduler {
-  constructor(store, runtime, policy = {}) { this.store = store; this.runtime = runtime; this.policy = policyFor(policy); }
+  constructor(store, runtime, policy = {}, defaults = DEFAULT_SCHEDULE_POLICY) { this.store = store; this.runtime = runtime; this.policy = policyFor(policy, defaults); }
   async runLane(lane, slot, clock) {
     let row;
     try { row = reserve(this.store, lane, slot, clock(), this.policy); } catch (error) {
@@ -227,7 +236,7 @@ export class CompanionScheduler {
     // contact from the resulting MIND. Parallel lanes otherwise invalidate their
     // own snapshots and consume cognitive budgets for avoidable CAS failures.
     let dependencyBusy = false;
-    for (const lane of LANES) {
+    for (const lane of Object.keys(this.policy.lanes)) {
       if (!this.policy.lanes[lane].enabled) { results.push({ lane, status: 'quiet', reason: 'disabled' }); continue; }
       if (typeof this.runtime?.[METHODS[lane]] !== 'function') { results.push({ lane, status: 'unconfigured', reason: 'host_method_required' }); continue; }
       const slot = dueSlot(lane, instant, this.policy);
@@ -244,6 +253,11 @@ export class CompanionScheduler {
     }
     return { at: instant, results };
   }
+}
+
+/** Core scheduling has three memory lanes; it has no wake or reflection lane. */
+export class MemoryScheduler extends CompanionScheduler {
+  constructor(store, runtime, policy = {}) { super(store, runtime, policy, DEFAULT_MEMORY_SCHEDULE_POLICY); }
 }
 
 // A .scheduler.lock file left by process termination is not an expired job lease.

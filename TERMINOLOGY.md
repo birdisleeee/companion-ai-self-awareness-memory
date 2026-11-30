@@ -52,7 +52,7 @@ TF-IDF 表示词频与逆文档频率的权重方法；BM25 是常见文本相�
 | MIND 工作背景 | 心智工作背景（Mental Operating Context） | 回忆、关注、查证与有限探索方式 |
 | MIND 动态状态 | 反思性自我状态（Reflective Self-state） | 当前关注、暂定理解、问题与下一步 |
 | MIND 自动反思与写回 | Reflective Self-state Update | 新证据或到期时检查并更新动态状态 |
-| 主动陪伴循环 | Proactive Companion Loop | 默认包含的联系判断与投递；工程命名为 `proactive` |
+| 主动陪伴循环 | Proactive Companion Loop | 链外可选的联系判断与投递；工程命名为 `proactive` |
 | 兴趣发展系统 | Interest Development System | 选配的自由发现、真实探索与兴趣认识延续；工程命名为 `interest` |
 | 任务调度 | Task Scheduling | 唤起检查，不代替真正完成 |
 | 多身份共享访问控制 | Multi-identity Shared Access Control | 选配的协作访问范围与隔离 |

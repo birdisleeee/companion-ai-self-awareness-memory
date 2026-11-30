@@ -4,48 +4,21 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { FileMemoryStore, timestamp, check } from './engine/memory-store.mjs';
 import { MemoryPipeline } from './engine/memory-pipeline.mjs';
+import { assertSeparateDataDirectory as assertSeparateDirectory } from './engine/runtime-directory.mjs';
 import { FileProactiveStore, ProactiveEngine } from './engine/proactive-engine.mjs';
 import { buildReflectionContext, validateReflectionSources } from './engine/context-builder.mjs';
 import { FileInterestStore, InterestEngine, interestContext } from './engine/interest-engine.mjs';
 import { FileMindStore, createState, addEvidence, invalidateEvidence, mindContext, reflectOnce } from './reference/mind-engine.mjs';
 
 const packageDirectory = path.dirname(fileURLToPath(import.meta.url));
-export const DEFAULT_CONFIG = JSON.parse(fs.readFileSync(path.join(packageDirectory, 'config/default.json'), 'utf8'));
+export const DEFAULT_CONFIG = JSON.parse(fs.readFileSync(path.join(packageDirectory, 'config/companion-extensions.json'), 'utf8'));
 const clone = value => structuredClone(value);
 const evidenceId = (scope, kind, id) => `${kind}_${crypto.createHash('sha256').update(JSON.stringify([scope, id])).digest('hex')}`;
 const excerpt = text => text.length <= 8000 ? text : `【原文节选；完整原文须回读】\n${text.slice(0, 7900)}`;
 const profileNames = ['soul', 'user', 'memory', 'mind'];
 const abortIf = signal => { if (signal?.aborted) throw new Error('OPERATION_ABORTED'); };
 
-// Resolve the nearest existing ancestor before appending missing components.
-// This catches aliases through directory symlinks and Windows junctions without
-// creating a directory or reading any private file contents.
-function physicalDirectory(directory) {
-  let ancestor = path.resolve(directory);
-  const missing = [];
-  while (!fs.existsSync(ancestor)) {
-    // A dangling link is not a safe nonexistent directory to create under.
-    try { check(!fs.lstatSync(ancestor).isSymbolicLink(), 'INVALID_RUNTIME_DIRECTORY'); }
-    catch (error) { if (error.code !== 'ENOENT' && error.code !== 'ENOTDIR') throw error; }
-    const parent = path.dirname(ancestor);
-    check(parent !== ancestor, 'INVALID_RUNTIME_DIRECTORY');
-    missing.unshift(path.basename(ancestor)); ancestor = parent;
-  }
-  check(fs.statSync(ancestor).isDirectory(), 'INVALID_RUNTIME_DIRECTORY');
-  return path.resolve(fs.realpathSync.native(ancestor), ...missing);
-}
-function comparableDirectory(directory) {
-  const normalized = path.normalize(directory);
-  if (process.platform !== 'win32') return normalized;
-  // Extended-length and ordinary Windows paths identify the same location.
-  return normalized.replace(/^\\\\\?\\UNC\\/i, '\\\\').replace(/^\\\\\?\\/, '').toLowerCase();
-}
-function assertSeparateDataDirectory(directory) {
-  const data = comparableDirectory(physicalDirectory(directory));
-  const source = comparableDirectory(physicalDirectory(packageDirectory));
-  const contains = (parent, child) => parent === child || child.startsWith(parent.endsWith(path.sep) ? parent : parent + path.sep);
-  check(!contains(source, data) && !contains(data, source), 'SOURCE_DATA_DIRECTORY_OVERLAP');
-}
+function assertSeparateDataDirectory(directory) { assertSeparateDirectory(packageDirectory, directory); }
 
 /** Embed in one existing Agent. Host callbacks supply cognition and delivery. */
 export class CompanionRuntime {

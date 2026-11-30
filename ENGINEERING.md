@@ -1,5 +1,15 @@
 # 工程说明：把机制嵌入已有 Agent
 
+## 默认入口：基础记忆版
+
+先看[独立 Agent 配置与接线](AGENT_SETUP.md)。`MemoryRuntime` 位于 `memory-runtime.mjs`，使用 `config/default.json`；只包含记录、提取、归档、通用整合、检索和分层请求准备。`MemoryScheduler` 只有三条记忆通道，没有 Keepalive、反思或消息发送依赖。
+
+`createMemoryHost` 和[实际宿主桥](example/existing-agent.mjs)把一个现有任务入口映射三种判断。通用整合把冻结方案、关系、回执和游标写入同一 `memory-state.json`；具体字段见[整合预设](templates/memory-integration.md)。领域专用保存和外部服务仍由宿主扩展。
+
+以下原有 `CompanionRuntime` 接口、状态目录、四通道及主动投递说明均属于**另选的陪伴扩展参考**；其配置路径为 `config/companion-extensions.json`。它们不是基础记忆配置。
+
+## 陪伴扩展参考的工程接口
+
 完整模块与分发代码的对应关系见[实现范围图](IMPLEMENTATION_MAP.md)。文件卡片、归档后整合、混合检索和自动联想使用宿主适配器；[整合空工作单](templates/integration-work.json)和[检索空结果](templates/retrieval-result.json)是契约填写模板，不是运行器已接受的调用参数。
 
 本文描述仓内 Node 扩展参考，提供持久化、记忆流水线、独立动态反思状态机、基于动态关注的主动投递和调度器。稳定 MIND 是系统背景中的读取指南；这里的状态机是额外实现选择，不是指南自动改写。已有 Agent 提供阅读、判断、反思以及消息通道。没有模型供应商依赖，也不创建另一套聊天入口。
@@ -39,7 +49,7 @@ reference/mind-engine.mjs   MIND 反思、状态校验与自动写回
 engine/proactive-engine.mjs 主动联系门控、发件箱和回执对账
 engine/scheduler.mjs        定时槽、持久预占与独立任务回执
 templates/                 中性工作预设与空白身份资料
-config/default.json        运行器默认策略
+config/companion-extensions.json        运行器默认策略
 example/                   合成输入与可运行示例
 ```
 
@@ -172,7 +182,7 @@ const context = runtime.context(currentQuestion, { limit: 8 });
 
 稳定 `profiles/mind.md` 的读取导航、动态状态的权威位置、`host.reflect` 实际输入，以及任务指令模板需要宿主显式加载的步骤，集中见 [MIND 写作与宿主接线](MIND_INTEGRATION.md)。聊天视图字段是 `mind`，反思输入字段是 `currentMind`；二者均需实际进入相应请求。
 
-## 5. 默认主动陪伴与可信投递
+## 5. 可选主动陪伴与可信投递
 
 `proactive.enabled` 默认 `true`。MIND 提供有依据的关注主题；`host.compose(context, signal)` 仍能选择 `send:false`。缺少可信目标或回调时返回 `unconfigured`。
 

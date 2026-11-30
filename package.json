@@ -3,14 +3,16 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Reusable memory, self-reflection and proactive-contact mechanisms for an existing agent.",
+  "description": "Source-backed memory formation, integration and recall for an existing agent; companion extensions are optional.",
+  "main": "./memory-runtime.mjs",
   "engines": { "node": ">=20" },
   "scripts": {
-    "test": "node --test reference/mind-engine.test.mjs engine/memory-pipeline.test.mjs engine/context-builder.test.mjs engine/interest-engine.test.mjs engine/proactive-engine.test.mjs engine/scheduler.test.mjs runtime.test.mjs runtime-interest.test.mjs tools/audit-release.test.mjs",
-    "example": "node example/complete-cycle.mjs",
+    "test": "node --test memory-runtime.test.mjs reference/mind-engine.test.mjs engine/memory-pipeline.test.mjs engine/context-builder.test.mjs engine/interest-engine.test.mjs engine/proactive-engine.test.mjs engine/scheduler.test.mjs runtime.test.mjs runtime-interest.test.mjs tools/audit-release.test.mjs",
+    "example": "node example/memory-cycle.mjs",
+    "example:extensions": "node example/complete-cycle.mjs",
     "verify": "node tools/verify-public.mjs",
     "audit": "node tools/audit-release.mjs"
   },
-  "files": ["*.md", "LICENSE", "runtime.mjs", "runtime.test.mjs", "runtime-interest.test.mjs", "engine/", "reference/", "templates/", "config/", "example/", "tools/", "extras/personal-reading/README.md", "extras/personal-reading/LICENSE", "!extras/personal-reading/templates/**", "!extras/personal-reading/package.json", "!extras/personal-reading/repository-extension.json"],
+  "files": ["*.md", "LICENSE", "memory-runtime.mjs", "memory-runtime.test.mjs", "runtime.mjs", "runtime.test.mjs", "runtime-interest.test.mjs", "engine/", "reference/", "templates/", "config/", "example/", "tools/", "extras/personal-reading/README.md", "extras/personal-reading/LICENSE", "!extras/personal-reading/templates/**", "!extras/personal-reading/package.json", "!extras/personal-reading/repository-extension.json"],
   "license": "MIT"
 }

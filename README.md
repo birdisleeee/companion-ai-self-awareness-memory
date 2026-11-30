@@ -2,9 +2,9 @@
 
 ## 中文
 
-**让陪伴型 AI 不只记得过去，也能延续自己的关注、修订理解，并选择何时主动来聊。**
+**让陪伴型 AI 不只记得过去，也能延续自己的关注、修订理解，并在以后的真实交流中再次使用。**
 
-这是面向**已有 AI / Agent 系统**的架构分享与可运行参考工程。它把稳定身份、长期记忆与知识库、记忆形成、归档后知识整合、检索与实际加载、MIND 读取指南和主动陪伴连接起来；采用者保留自己的聊天入口、推理能力与消息通道。先看[架构阅读图与实现范围](IMPLEMENTATION_MAP.md)，再按需要选择适配器。
+这是面向**已有 AI / Agent 系统**的架构分享与可运行参考工程。它把稳定身份、长期记忆与知识库、记忆形成、归档后知识整合、检索与实际加载、MIND 读取指南连接起来；采用者保留自己的聊天入口、推理能力与消息通道。独立 Agent 从**[配置与接线说明](AGENT_SETUP.md)**开始；默认入口是 **`MemoryRuntime`（`memory-runtime.mjs`）**，不需要消息通道或此前对话背景。
 
 **复现目标是机制与联动。** 可以运行本仓库的参考内核，也可以依据输入、输出、来源、状态和恢复约定，用自己的语言、存储、检索服务和任务系统实现相同闭环。按需展开领域适配，无需复制某个特定部署的文件路径、平台或程序组合。
 
@@ -29,18 +29,18 @@
                            ↓
           MIND 指引按需检索、核对原文与实际加载
                            ↓
-              下轮对话 / 主动陪伴唤醒与自选活动
+              下一轮真实交互中的检索、理解与回应
                            ↓
                      新的真实相处
 ```
 
-**MIND 是心智工作与读取指南。** 它随系统背景加载，规定怎样回忆、何时检索、如何查证与延续理解。候选提取、周期巩固和归档后整合负责整理与保存；主动陪伴任务让主体在没有新用户消息时也能醒来读取、探索或选择安静。
+**MIND 是心智工作与读取指南。** 它随系统背景加载，规定怎样回忆、何时检索、如何查证与延续理解。候选提取、周期巩固和归档后整合负责整理与保存。
 
 具体怎样写读取导航、放在哪里、由谁读进系统背景，以及整理任务怎样分工，见 **[MIND 写作与宿主接线](MIND_INTEGRATION.md)**。独立动态反思与状态写回另列为[扩展参考](MIND_LOOP.md)，基础架构不以它为前提。
 
 **经历归档保留主体自己的感受。** 完整回读双方原文后，主体自主选材，以“发生了什么／我的感受／我需要记住的”组织经历，感受是写作重点；事实另有来源依据，新理解保留形成时间。具体见[巩固预设](templates/memory-consolidation.md)与[经历空模板](templates/repository-experience.md)。
 
-**主动陪伴循环（Proactive Companion Loop，`proactive`）默认包含。** 它独立判断交流缘由、联系条件和投递结果；想起一件事不等于立即发消息。实际投递需要宿主提供可信目标和消息通道，未配置时保持安静。
+**Keepalive 位于记忆链之外，按需接入。** 基础记忆版不要求主动唤醒、动态反思或消息投递，不创建 `mind/ / proactive/ / interests/` 运行目录。外部唤醒层可以使用同一记忆读取与记录接口。
 
 | 部分 | 分工 |
 | --- | --- |
@@ -50,14 +50,16 @@
 | 归档后知识整合 | 接收已保存资料，查旧、比较变化与误记，按分项保存并续做；由宿主适配 |
 | 找回与实际加载 | 主动查询与可选自动联想共用资料来源；保留原文位置、时间性质、版本与继续阅读入口 |
 | MIND 读取指南 | 稳定工作规则与资料导航，由宿主加载；整理结果保存到长期资料与对应账目 |
-| 主动陪伴循环 | 决定是否有值得交流的内容，管理冷却、去重、回执和未知结果对账 |
+| 主动陪伴循环（链外选配） | 提供额外唤醒或联系；不承担记忆整理，不是基础链依赖 |
 | 兴趣发展系统（选配） | 保存自由发现、真实探索活动和可修订的兴趣认识；默认关闭、可移除 |
 
 日程记忆、外部日历同步与多主体共享按需扩展。用户兴趣不自动等于主体兴趣；兴趣模块关闭不影响读取指南、记忆整理与主动陪伴。语音、硬件与设备控制不在本工程范围内。
 
 **可选 DLC：[自动联想记忆](ASSOCIATIVE_MEMORY.md)。** 默认关闭；开启后，以最新用户原话做一次混合查询，关键词和语义各取首批 3 项，去重后最多 6 个原文片段进入本轮请求。它与主动查询共用[混合记忆检索引擎](HYBRID_RETRIEVAL.md)：BM25＋Qwen 嵌入＋常驻 worker，可替换后端。DLC 提供机制、空配置与宿主协议，由采用者接入现有聊天入口。
 
-**仓内 Node 扩展参考**实现记忆流水线、轻量文本找回、独立动态反思状态、兴趣选配与基于动态关注的主动投递。该状态机是一种额外实现选择，不代表 MIND 工作指南会自动改写；采用基础架构也可直接连接自己的整理、唤醒和读取工具。领域保存、归档后整合、混合检索与自动联想通过宿主协议接入，具体边界见[实现范围](IMPLEMENTATION_MAP.md)。
+**基础运行器 `MemoryRuntime`** 提供记忆流水线、通用关系与订正整合、轻量词法检索和三条持久整理通道。`createMemoryHost` 把一个已有 `runTask` 入口映射为提取、归档、整合三种判断。[完整宿主桥](example/existing-agent.mjs)可直接导入；领域专用合并和混合检索仍按协议扩展。
+
+`runtime.mjs` 的 `CompanionRuntime` 保留为另选的陪伴扩展，使用 `config/companion-extensions.json`。其中动态状态和主动投递的依赖不适用于基础记忆入口。
 
 ### 库的资料结构与工程实现
 
@@ -80,13 +82,15 @@ npm run example
 npm run verify
 ```
 
-示例用明确标记的合成经历、确定性宿主回调和模拟通道演示完整闭环，不调用真实模型或发送真实消息。机制检查与真实长期相处的语义效果分别评估。
+默认示例从零使用明确标记的合成经历，完成自主归档、后来订正、整合、重启、原文读回、请求实际装配及三通道调度；不调用模型或消息通道。预期输出 `memoryOnly: true`、`ownExperience: true`、`correctionLoadedAfterRestart: true`。扩展示例另运行 `npm run example:extensions`。程序与真实语义效果分别验收。
 
-`runtime.mjs` 提供记录、提取、归档、反思、上下文和主动联系入口。宿主提供真实来源及已有 Agent 的判断回调，并将返回背景与记忆装入实际请求；外部工具凭据、消息通道与平台同步由相应适配器承担。完整协议见 [ENGINEERING.md](ENGINEERING.md)，无需另起聊天应用或重建模型接入层。
+`memory-runtime.mjs` 提供 `recordEvent / extractOnce / archiveOnce / integrateOnce / context / requestParts`；`MemoryScheduler` 只调度提取、归档、整合。宿主用已有 Agent 判断并实际加载返回资料，无需 `reflect / compose / deliver / lookupDelivery / target`。接线、事件格式和恢复见[Agent 配置说明](AGENT_SETUP.md)。
 
 工程仅提供空白身份与资料模板、中立工作预设和明确的合成示例。真实会话、人格内容、记忆正文与运行状态由宿主分开保存；密钥和本地凭据不进入版本库。执行约定见 [数据边界](DATA_BOUNDARY.md)与[安全和密钥纪律](SECURITY.md)。
 
 ### 阅读索引
+
+独立 Agent 先读 **[配置与接线说明](AGENT_SETUP.md)**，实际可导入的桥接代码见[existing-agent.mjs](example/existing-agent.mjs)。
 
 | 想了解什么 | 文档 |
 | --- | --- |
@@ -116,9 +120,9 @@ npm run verify
 
 ## English
 
-**Help a companion AI remember its experiences, sustain its own concerns, revise its understanding, and choose when to reach out.**
+**Help a companion AI remember its experiences, sustain its own concerns, revise its understanding, and use those memories in later interactions.**
 
-This is an architecture guide and runnable reference implementation for **an existing AI or agent system**. It connects stable identity, a long-term repository, memory formation, post-archival integration, retrieval and request assembly, MIND reading rules, and proactive companionship. Keep your existing conversation interface, inference capabilities, and messaging channels. Start with the [architecture and implementation map](IMPLEMENTATION_MAP.md), then choose the host adapters you need.
+This is an architecture guide and runnable reference implementation for **an existing AI or agent system**. It connects stable identity, a long-term repository, memory formation, post-archival integration, retrieval and request assembly, and MIND reading rules. Keep your existing conversation interface, inference capabilities, and messaging channels. Independent agents should start with [AGENT_SETUP](AGENT_SETUP.md). The default entrypoint is **MemoryRuntime in memory-runtime.mjs**; no messaging transport or prior conversation context is required.
 
 **Reproduce the mechanisms and their connections.** Run the reference core, or implement the same loop in your own language, storage, retrieval service, and scheduler using the input, output, provenance, state, and recovery contracts. Add domain adapters as needed; adopting the architecture does not require copying a particular deployment's paths, platforms, or program stack.
 
@@ -143,18 +147,18 @@ Real interaction → source records → candidate extraction → staging
                                   ↓
         MIND guides retrieval, source checks and request assembly
                                   ↓
-           next conversation / proactive wake and chosen activity
+           actual retrieval and use in the next interaction
                                   ↓
                          new real interaction
 ```
 
-**MIND is a stable guide to mental work and reading.** Loaded with the system background, it explains when to recall, retrieve, verify sources, and continue an interpretation. Extraction, consolidation, and post-archival integration organize and save records. Proactive tasks can wake without a new user message to read, explore, or remain quiet.
+**MIND is a stable guide to mental work and reading.** Loaded with the system background, it explains when to recall, retrieve, verify sources, and continue an interpretation. Extraction, consolidation, and post-archival integration organize and save records.
 
 See **[MIND authoring and host integration](MIND_INTEGRATION.md)** for reading rules, placement, system loading, and archival responsibilities. An independent reflection and state-writeback loop is an [optional reference extension](MIND_LOOP.md), not a prerequisite for the base architecture.
 
 **Experience archival preserves the agent's own subjective perspective.** After replaying both sides of the source conversation, the agent selects what matters and writes what happened, how it feels, and what it wants to remember. Its feelings receive the greatest writing emphasis; factual claims retain their evidence, and new interpretations retain their formation time. See the [consolidation preset](templates/memory-consolidation.md) and [blank experience template](templates/repository-experience.md).
 
-**The Proactive Companion Loop (`proactive`) is included by default.** It separately evaluates reasons to contact, contact conditions, and delivery results. An internal thought does not automatically become a message. Actual delivery requires a host-provided trusted destination and transport; an unconfigured transport stays quiet.
+**Keepalive is an optional layer outside the memory chain.** The memory-only runtime needs neither wake, reflective state nor messaging callbacks, and creates no `mind/`, `proactive/` or `interests/` state. External wake tasks can use the same memory interfaces.
 
 | Part | Responsibility |
 | --- | --- |
@@ -164,14 +168,16 @@ See **[MIND authoring and host integration](MIND_INTEGRATION.md)** for reading r
 | Post-archival integration | Consume committed records, compare earlier evidence, and save or resume individual results through host adapters |
 | Retrieval and request assembly | Share sources across active search and optional associative prefetch; preserve passages, time semantics, revisions, and continuation links |
 | MIND reading guide | Stable working rules and source navigation loaded by the host; archival outputs go to long-term records and their ledgers |
-| Proactive companion loop | Decide whether contact is worthwhile; manage cooldowns, deduplication, receipts, and uncertain delivery |
+| Optional proactive layer | External wake and contact decisions; not required for memory maintenance |
 | Interest Development System, optional | Retain discoveries, actual exploratory activities, and revisable interests; disabled by default and removable |
 
 Calendar memory, external calendar synchronization, and multi-agent sharing are extensions. A user's interests do not automatically become the agent's interests. Disabling interest development leaves reading rules, memory maintenance, and proactive companionship intact. Voice, hardware, and device control are outside this project's scope.
 
 **Optional DLC: [Associative Memory Prefetch](ASSOCIATIVE_MEMORY.md).** Disabled by default. When enabled, it submits the latest original user message as one hybrid query, retrieves up to three keyword and three semantic candidates, and attaches at most six deduplicated source passages to the current request. It shares the [hybrid memory retrieval engine](HYBRID_RETRIEVAL.md) with explicit search: BM25, Qwen embeddings, and a persistent worker, with replaceable backends. The DLC supplies the mechanism, blank configuration, and host contracts for integration into an existing chat entrypoint.
 
-The **bundled Node extension reference** implements the memory pipeline, lightweight retrieval, an independent reflective state model, optional interests, and proactive delivery grounded in dynamic concerns. This state machine is an additional implementation choice; it does not mean the stable MIND guide rewrites itself. The base architecture can use an adopter's own archival, wake, and reading tools. Host contracts cover domain stores, post-archival integration, hybrid search, and associative prefetch; see the [implementation map](IMPLEMENTATION_MAP.md).
+The default **MemoryRuntime** provides staged extraction, full archival, generic relationship/correction integration, lexical retrieval, request-part assembly, and three persistent memory scheduler lanes. [The reusable host bridge](example/existing-agent.mjs) maps one existing task runner to `extract / archive / integrate`. Domain merges and hybrid retrieval remain host integrations.
+
+`CompanionRuntime` in `runtime.mjs` is a separate optional companion reference configured by `config/companion-extensions.json`. Its reflective-state and delivery dependencies do not apply to the memory-only entrypoint.
 
 ### Repository structure and implementation
 
@@ -182,7 +188,7 @@ Two storage approaches are explicitly distinguished:
 - **Runnable snapshot:** `memory-state.json` holds generic records and provenance; category Markdown files are rebuildable views.
 - **File-card blueprint:** the [repository layout](templates/repository-layout.json) and [blank card](templates/repository-card.md) can be adopted by existing file tools or domain adapters. The runtime does not automatically create a complete entity graph, domain-specific merge rules, or business directory tree from this blueprint.
 
-Detailed contracts cover [message identity and source tracing](SOURCE_PROVENANCE.md), [evidence-based claim assessment](FACT_ASSESSMENT.md), and [post-archival knowledge integration](POST_ARCHIVAL_INTEGRATION.md). Each separates implemented behavior from host extensions. Exact quotation spans, domain corrections, and downstream integration require explicit host implementations.
+Detailed contracts cover [message identity and source tracing](SOURCE_PROVENANCE.md), [evidence-based claim assessment](FACT_ASSESSMENT.md), and [post-archival knowledge integration](POST_ARCHIVAL_INTEGRATION.md). The core implements generic integration links and correction notes. Exact quotation spans, specialized domain merges, and external file updates require explicit host adapters.
 
 ### Reproduce the mechanisms and embed them
 
@@ -194,13 +200,15 @@ npm run example
 npm run verify
 ```
 
-The example demonstrates the loop with explicitly synthetic experiences, deterministic host callbacks, and a simulated transport. It does not call a real model or send real messages. Mechanism tests and the quality of long-term conversational behavior are evaluated separately.
+The default example covers self-selected experience, a later correction, integration, restart, source retrieval, actual consumption by a simulated existing Agent, and three durable memory lanes. Expected output includes `memoryOnly: true`, `ownExperience: true`, and `correctionLoadedAfterRestart: true`. It calls no model or message transport. The separate companion extension example is `npm run example:extensions`. Program behavior and real semantic quality are evaluated separately.
 
-`runtime.mjs` exposes recording, extraction, archival, reflection, context, and proactive-contact operations. The host supplies real source records and judgment callbacks from its existing agent, then loads the returned background and memories into actual requests. Tool evidence, message transports, and external synchronization belong to the corresponding adapters. See [ENGINEERING.md](ENGINEERING.md) for contracts; no replacement chat application or new model integration layer is required.
+`memory-runtime.mjs` exposes `recordEvent / extractOnce / archiveOnce / integrateOnce / context / requestParts`. `MemoryScheduler` schedules only extraction, archival, and integration. The host supplies source records and one existing task runner, then actually loads the returned instructions and data. No `reflect / compose / deliver / lookupDelivery / target` is required. See [AGENT_SETUP](AGENT_SETUP.md) for the complete reusable bridge; keep the existing chat and model integration.
 
 The project contains blank identity and record templates, neutral operating presets, and explicitly synthetic examples. Real conversations, persona content, memories, and runtime state are stored separately by the host. Keep secrets and local credentials out of version control. Follow the [data boundary](DATA_BOUNDARY.md) and [security and secret-handling rules](SECURITY.md).
 
 ### Reading map
+
+Start with **[Agent setup](AGENT_SETUP.md)** and the [actual host bridge](example/existing-agent.mjs).
 
 The detailed guides below are in Chinese; this README provides the English overview and reproduction path.
 

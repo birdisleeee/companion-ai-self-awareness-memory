@@ -18,7 +18,8 @@ export function createMemoryState(scope = 'companion') {
   check(identifier(scope), 'INVALID_SCOPE');
   return { schemaVersion: 1, revision: 0, scope, nextSeq: 1, nextDeltaSeq: 1,
     events: [], candidates: [], memories: [], provenance: [], deltas: [], audit: [],
-    extraction: { cursor: 0, batches: [] }, archive: { cursor: 0, batches: [] } };
+    extraction: { cursor: 0, batches: [] }, archive: { cursor: 0, batches: [] },
+    integration: { cursor: 0, batches: [], links: [] } };
 }
 function validateState(state, scope) {
   check(state?.schemaVersion === 1 && state.scope === scope &&

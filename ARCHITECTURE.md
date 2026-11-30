@@ -25,16 +25,16 @@ flowchart TD
   L --> Q
   Q --> H
   F[SOUL / USER / MEMORY / MIND 工作背景] --> H
-  F --> P[主动陪伴决策]
+  F -.-> P[链外选配：主动陪伴决策]
   K -.-> M[可选参考：动态反思与状态写回]
   M --> Q
   M --> H
   M -.-> T[扩展的到期内部复查]
   T -.-> M
   M -.-> P
-  H --> P
-  P --> O[宿主消息通道与回执]
-  O --> L
+  H -.-> P
+  P -.-> O[宿主消息通道与回执]
+  O -.-> L
   X[日程与外部日历：选配] -.-> K
   A[多身份共享：选配] -.-> K
   M -.-> I[兴趣发展系统：选配]
@@ -42,7 +42,7 @@ flowchart TD
   I -.->|真实探索经宿主记录| L
 ```
 
-主动陪伴默认纳入闭环。稳定 MIND 是系统背景中的读取与判断指南；提取、巩固和归档后整合负责整理保存。独立动态反思状态为图中另列的扩展参考，不是 MIND 文件自动运行的后台。
+基础记忆链不要求 Keepalive 或主动陪伴；它们属于链外可选唤醒层。稳定 MIND 是系统背景中的读取与判断指南；提取、巩固和归档后整合负责整理保存。独立动态反思状态为图中另列的扩展参考，不是 MIND 文件自动运行的后台。
 
 图中的长期记忆与知识库有独立的资料结构：人物与对象、经历、项目、知识与方法、来源与关联。它的内部图、目录协议和空卡见 [MEMORY_REPOSITORY.md](MEMORY_REPOSITORY.md)。写入流程见 [MEMORY_PIPELINE.md](MEMORY_PIPELINE.md)，找回和上下文服务见 [MEMORY_SERVICES.md](MEMORY_SERVICES.md)。
 
@@ -94,11 +94,12 @@ MIND 稳定工作规则 ─────────┼→ 本轮宿主上下文
 
 | 入口 | 作用 |
 | --- | --- |
+| `memory-runtime.mjs` | 默认基础记忆运行器及三段整理、检索与请求准备 |
 | `runtime.mjs` | `CompanionRuntime`，统一编排记录、提取、归档、反思、上下文与主动陪伴 |
 | `engine/` | 记忆存储、批次流水线和主动联系状态管理 |
 | `reference/mind-engine.mjs` | 额外提供的动态反思状态机，不是稳定 MIND 指南 |
 | `templates/` | 空白基础背景和任务指令 |
-| `config/default.json` | 默认策略与可选模块 |
+| `config/default.json` / `config/companion-extensions.json` | 基础记忆配置与另选扩展配置分开 |
 | `example/` | 使用合成材料的机制演示 |
 
 ```text

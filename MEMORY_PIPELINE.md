@@ -1,5 +1,7 @@
 # 记忆形成流水线：记录、候选、回读与归档
 
+默认入口为 `MemoryRuntime`，不依赖动态反思或 Keepalive。它提供通用归档后关系/订正整合，`context()` 的 `sources` 是可直接回读的原始事件，`requestParts()` 区分规则与资料。本文涉及派生 MIND 证据ID、动态状态或 `CompanionRuntime` 的部分属于另选扩展；基础接线见[Agent 说明](AGENT_SETUP.md)。
+
 MIND 在基础架构中指随系统背景加载的工作与读取指南；提取、巩固和归档后整合承担整理保存。本文涉及 `runtime.reflect()`、动态状态和自动写回的部分属于仓内 Node 扩展参考，按需选择，具体边界见[MIND 职责与接线](MIND_INTEGRATION.md)。
 
 这一层把一次真实相处变成可长期使用的记忆。提取负责先发现线索，巩固负责读懂经历，程序负责可靠保存和确认完成。通俗说明见 [GUIDE.md](GUIDE.md)。

@@ -1,5 +1,7 @@
 # 消息身份、原文与来源链
 
+默认入口为 `MemoryRuntime`，不依赖动态反思或 Keepalive。它提供通用归档后关系/订正整合，`context()` 的 `sources` 是可直接回读的原始事件，`requestParts()` 区分规则与资料。本文涉及派生 MIND 证据ID、动态状态或 `CompanionRuntime` 的部分属于另选扩展；基础接线见[Agent 说明](AGENT_SETUP.md)。
+
 本文解释工程怎样保存消息、怎样从记忆回到原文，以及来源凭据能证明什么。它面向已有 Agent 的工程维护者，区分**当前运行器已经实现的行为**与**需要宿主另行实现的扩展协议**。
 
 事实性质与归档流程见 [MEMORY_PIPELINE.md](MEMORY_PIPELINE.md)，接口汇总见 [ENGINEERING.md](ENGINEERING.md)，资料库结构见 [MEMORY_REPOSITORY.md](MEMORY_REPOSITORY.md)。本文中的消息、编号和日期全部从零合成，不取自真实交流。
