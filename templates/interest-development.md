@@ -1,6 +1,6 @@
 # 兴趣发展任务预设
 
-用于 `host.developInterests(context, signal)` 的内容中立预设。兴趣发展系统是选配，核心 MIND 自驱独立保持。
+用于 Node 扩展参考 `host.developInterests(context, signal)` 的内容中立预设。兴趣发展系统是选配，稳定 MIND 读取指南、整理任务与主动唤醒不依赖该模块。
 
 ## 提供的材料
 

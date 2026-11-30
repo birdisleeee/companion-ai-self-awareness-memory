@@ -4,7 +4,7 @@
 
 **让陪伴型 AI 不只记得过去，也能延续自己的关注、修订理解，并选择何时主动来聊。**
 
-这是面向**已有 AI / Agent 系统**的架构分享与可运行参考工程。它把稳定身份、长期记忆与知识库、记忆形成、归档后知识整合、检索与实际加载、MIND 自驱和主动陪伴连接起来；采用者保留自己的聊天入口、推理能力与消息通道。先看[架构阅读图与实现范围](IMPLEMENTATION_MAP.md)，再按需要选择适配器。
+这是面向**已有 AI / Agent 系统**的架构分享与可运行参考工程。它把稳定身份、长期记忆与知识库、记忆形成、归档后知识整合、检索与实际加载、MIND 读取指南和主动陪伴连接起来；采用者保留自己的聊天入口、推理能力与消息通道。先看[架构阅读图与实现范围](IMPLEMENTATION_MAP.md)，再按需要选择适配器。
 
 **复现目标是机制与联动。** 可以运行本仓库的参考内核，也可以依据输入、输出、来源、状态和恢复约定，用自己的语言、存储、检索服务和任务系统实现相同闭环。按需展开领域适配，无需复制某个特定部署的文件路径、平台或程序组合。
 
@@ -14,25 +14,21 @@
 
 ```text
 真实相处 → 原始记录 → 候选提取 → 持久化暂存
-                └──────────┬──────────┘
-                  完整回读、自主选材与保存
                            ↓
-              长期记忆与知识库：正文、身份、来源
-                           ↕
-           归档后知识整合：查旧、事实对照、分项保存
+             完整回读、自主选材、经历与感受归档
                            ↓
-         主动检索 / 可选自动联想 → 原文、来源与实际加载
-                           ↕
-            MIND：持续关注 → 自动反思 → 自动写回
+             长期记忆与知识库 → 归档后知识整合
                            ↓
-             下轮对话承接 + 主动陪伴循环
+          MIND 指引按需检索、核对原文与实际加载
+                           ↓
+              下轮对话 / 主动陪伴唤醒与自选活动
                            ↓
                      新的真实相处
 ```
 
-**MIND 自驱、自动反思与自动写回是核心。** 新经历可以触发反思，已有关注到期后也能在没有新消息时复查。主体可以继续理解、修订、等待或放下；程序核验来源、版本、预算与时限，提交动态状态，再供下一轮加载。
+**MIND 是心智工作与读取指南。** 它随系统背景加载，规定怎样回忆、何时检索、如何查证与延续理解。候选提取、周期巩固和归档后整合负责整理与保存；主动陪伴任务让主体在没有新用户消息时也能醒来读取、探索或选择安静。
 
-具体怎样写读取导航、把稳定 MIND 与动态状态放在哪里、由谁读进聊天和反思请求，见 **[MIND 写作与宿主接线](MIND_INTEGRATION.md)**。自驱需要宿主实际加载、调度、写回并在下轮承接；仅创建同名文件不会自动执行。
+具体怎样写读取导航、放在哪里、由谁读进系统背景，以及整理任务怎样分工，见 **[MIND 写作与宿主接线](MIND_INTEGRATION.md)**。独立动态反思与状态写回另列为[扩展参考](MIND_LOOP.md)，基础架构不以它为前提。
 
 **经历归档保留主体自己的感受。** 完整回读双方原文后，主体自主选材，以“发生了什么／我的感受／我需要记住的”组织经历，感受是写作重点；事实另有来源依据，新理解保留形成时间。具体见[巩固预设](templates/memory-consolidation.md)与[经历空模板](templates/repository-experience.md)。
 
@@ -45,15 +41,15 @@
 | 记忆流水线 | 候选提取与暂存、完整双方原文回读、自主补记、分类保存与恢复 |
 | 归档后知识整合 | 接收已保存资料，查旧、比较变化与误记，按分项保存并续做；由宿主适配 |
 | 找回与实际加载 | 主动查询与可选自动联想共用资料来源；保留原文位置、时间性质、版本与继续阅读入口 |
-| 动态 MIND | 当前关注、暂定自我理解、未决问题与有限内部下一步；自动写回动态区 |
+| MIND 读取指南 | 稳定工作规则与资料导航，由宿主加载；整理结果保存到长期资料与对应账目 |
 | 主动陪伴循环 | 决定是否有值得交流的内容，管理冷却、去重、回执和未知结果对账 |
 | 兴趣发展系统（选配） | 保存自由发现、真实探索活动和可修订的兴趣认识；默认关闭、可移除 |
 
-日程记忆、外部日历同步与多主体共享按需扩展。用户兴趣不自动等于主体兴趣；兴趣模块关闭不影响 MIND 自驱。语音、硬件与设备控制不在本工程范围内。
+日程记忆、外部日历同步与多主体共享按需扩展。用户兴趣不自动等于主体兴趣；兴趣模块关闭不影响读取指南、记忆整理与主动陪伴。语音、硬件与设备控制不在本工程范围内。
 
 **可选 DLC：[自动联想记忆](ASSOCIATIVE_MEMORY.md)。** 默认关闭；开启后，以最新用户原话做一次混合查询，关键词和语义各取首批 3 项，去重后最多 6 个原文片段进入本轮请求。它与主动查询共用[混合记忆检索引擎](HYBRID_RETRIEVAL.md)：BM25＋Qwen 嵌入＋常驻 worker，可替换后端。DLC 提供机制、空配置与宿主协议，由采用者接入现有聊天入口。
 
-**可运行内核**实现记忆流水线、轻量文本找回、MIND、兴趣选配与默认主动陪伴。**宿主适配协议**描述领域资料、归档后整合、混合检索和可选自动联想；采用者需连接相应保存器、检索服务或请求装配入口。这些协议和空模板不会自动安装服务或增加运行器功能。
+**仓内 Node 扩展参考**实现记忆流水线、轻量文本找回、独立动态反思状态、兴趣选配与基于动态关注的主动投递。该状态机是一种额外实现选择，不代表 MIND 工作指南会自动改写；采用基础架构也可直接连接自己的整理、唤醒和读取工具。领域保存、归档后整合、混合检索与自动联想通过宿主协议接入，具体边界见[实现范围](IMPLEMENTATION_MAP.md)。
 
 ### 库的资料结构与工程实现
 
@@ -97,7 +93,7 @@ npm run verify
 | 看查找、预取、缓存与上下文 | [记忆服务](MEMORY_SERVICES.md) |
 | 看 BM25＋语义向量、常驻 worker 与增量索引 | [混合记忆检索引擎](HYBRID_RETRIEVAL.md) |
 | 选装回复前自动想起旧资料的 DLC | [自动联想记忆](ASSOCIATIVE_MEMORY.md)、[空配置](templates/associative-memory.json) |
-| 看自主关注、反思和写回 | **[MIND 自驱](MIND_LOOP.md)** |
+| 选用独立动态反思与状态写回 | [反思状态扩展参考](MIND_LOOP.md) |
 | 写 MIND、配置读取位置与实际加载 | **[MIND 写作与宿主接线](MIND_INTEGRATION.md)** |
 | 看兴趣怎样从真实探索形成 | [兴趣发展系统](INTEREST_DEVELOPMENT.md) |
 | 看调度、主动联系与可选扩展 | [任务调度](JOBS.md)、[模块选择](MODULE_SELECTION.md) |
@@ -114,7 +110,7 @@ npm run verify
 
 **Help a companion AI remember its experiences, sustain its own concerns, revise its understanding, and choose when to reach out.**
 
-This is an architecture guide and runnable reference implementation for **an existing AI or agent system**. It connects stable identity, a long-term repository, memory formation, post-archival integration, retrieval and request assembly, MIND reflection, and proactive companionship. Keep your existing conversation interface, inference capabilities, and messaging channels. Start with the [architecture and implementation map](IMPLEMENTATION_MAP.md), then choose the host adapters you need.
+This is an architecture guide and runnable reference implementation for **an existing AI or agent system**. It connects stable identity, a long-term repository, memory formation, post-archival integration, retrieval and request assembly, MIND reading rules, and proactive companionship. Keep your existing conversation interface, inference capabilities, and messaging channels. Start with the [architecture and implementation map](IMPLEMENTATION_MAP.md), then choose the host adapters you need.
 
 **Reproduce the mechanisms and their connections.** Run the reference core, or implement the same loop in your own language, storage, retrieval service, and scheduler using the input, output, provenance, state, and recovery contracts. Add domain adapters as needed; adopting the architecture does not require copying a particular deployment's paths, platforms, or program stack.
 
@@ -124,26 +120,21 @@ This is an architecture guide and runnable reference implementation for **an exi
 
 ```text
 Real interaction → source records → candidate extraction → staging
-                        └────────────────┬────────────────┘
-                              full replay, selection and archival
-                                         ↓
-                    memory and knowledge: content, identity, sources
-                                         ↕
-                  post-archival integration: compare and commit
-                                         ↓
-                active retrieval / optional associative prefetch
-                        → source passages → request assembly
-                                         ↕
-                   MIND: ongoing concerns → reflection → writeback
-                                         ↓
-                   next conversation + proactive companion loop
-                                         ↓
-                                  new real interaction
+                                  ↓
+                full replay, selection, experiences and feelings
+                                  ↓
+             long-term repository → post-archival integration
+                                  ↓
+        MIND guides retrieval, source checks and request assembly
+                                  ↓
+           next conversation / proactive wake and chosen activity
+                                  ↓
+                         new real interaction
 ```
 
-**MIND autonomy, automatic reflection, and automatic writeback are core mechanisms.** New evidence can trigger reflection; an existing concern can also become due without a new user message. The agent may continue, revise, wait, or close a thread. The engine checks provenance, versions, budgets, and deadlines before committing dynamic state for subsequent context loading.
+**MIND is a stable guide to mental work and reading.** Loaded with the system background, it explains when to recall, retrieve, verify sources, and continue an interpretation. Extraction, consolidation, and post-archival integration organize and save records. Proactive tasks can wake without a new user message to read, explore, or remain quiet.
 
-See **[MIND authoring and host integration](MIND_INTEGRATION.md)** for what to read, where stable rules and dynamic state live, and who loads them into chat and reflection requests. Autonomy requires actual loading, scheduling, writeback, and subsequent use; creating a file with a particular name does not start execution.
+See **[MIND authoring and host integration](MIND_INTEGRATION.md)** for reading rules, placement, system loading, and archival responsibilities. An independent reflection and state-writeback loop is an [optional reference extension](MIND_LOOP.md), not a prerequisite for the base architecture.
 
 **Experience archival preserves the agent's own subjective perspective.** After replaying both sides of the source conversation, the agent selects what matters and writes what happened, how it feels, and what it wants to remember. Its feelings receive the greatest writing emphasis; factual claims retain their evidence, and new interpretations retain their formation time. See the [consolidation preset](templates/memory-consolidation.md) and [blank experience template](templates/repository-experience.md).
 
@@ -156,15 +147,15 @@ See **[MIND authoring and host integration](MIND_INTEGRATION.md)** for what to r
 | Memory pipeline | Extract and stage candidates; replay both sides of conversations; allow self-selected memories; archive and recover |
 | Post-archival integration | Consume committed records, compare earlier evidence, and save or resume individual results through host adapters |
 | Retrieval and request assembly | Share sources across active search and optional associative prefetch; preserve passages, time semantics, revisions, and continuation links |
-| Dynamic MIND | Maintain concerns, tentative self-understanding, open questions, and bounded internal next steps; automatically update the dynamic area |
+| MIND reading guide | Stable working rules and source navigation loaded by the host; archival outputs go to long-term records and their ledgers |
 | Proactive companion loop | Decide whether contact is worthwhile; manage cooldowns, deduplication, receipts, and uncertain delivery |
 | Interest Development System, optional | Retain discoveries, actual exploratory activities, and revisable interests; disabled by default and removable |
 
-Calendar memory, external calendar synchronization, and multi-agent sharing are extensions. A user's interests do not automatically become the agent's interests. Disabling interest development leaves core MIND reflection intact. Voice, hardware, and device control are outside this project's scope.
+Calendar memory, external calendar synchronization, and multi-agent sharing are extensions. A user's interests do not automatically become the agent's interests. Disabling interest development leaves reading rules, memory maintenance, and proactive companionship intact. Voice, hardware, and device control are outside this project's scope.
 
 **Optional DLC: [Associative Memory Prefetch](ASSOCIATIVE_MEMORY.md).** Disabled by default. When enabled, it submits the latest original user message as one hybrid query, retrieves up to three keyword and three semantic candidates, and attaches at most six deduplicated source passages to the current request. It shares the [hybrid memory retrieval engine](HYBRID_RETRIEVAL.md) with explicit search: BM25, Qwen embeddings, and a persistent worker, with replaceable backends. The DLC supplies the mechanism, blank configuration, and host contracts for integration into an existing chat entrypoint.
 
-The **runnable core** implements the memory pipeline, lightweight text retrieval, MIND, optional interest development, and default proactive companionship. **Host adapter contracts** describe domain records, post-archival integration, hybrid retrieval, and optional associative prefetch. Adopters connect the required stores, search services, and request hooks. Reading a contract or filling a template does not install a service or add a runtime feature.
+The **bundled Node extension reference** implements the memory pipeline, lightweight retrieval, an independent reflective state model, optional interests, and proactive delivery grounded in dynamic concerns. This state machine is an additional implementation choice; it does not mean the stable MIND guide rewrites itself. The base architecture can use an adopter's own archival, wake, and reading tools. Host contracts cover domain stores, post-archival integration, hybrid search, and associative prefetch; see the [implementation map](IMPLEMENTATION_MAP.md).
 
 ### Repository structure and implementation
 
@@ -211,7 +202,7 @@ The detailed guides below are in Chinese; this README provides the English overv
 | Retrieval, prefetch, caches, and context | [Memory services](MEMORY_SERVICES.md) |
 | BM25, semantic vectors, a persistent worker, and incremental indexes | [Hybrid memory retrieval engine](HYBRID_RETRIEVAL.md) |
 | Optional pre-response memory association DLC | [Associative Memory Prefetch](ASSOCIATIVE_MEMORY.md), [blank configuration](templates/associative-memory.json) |
-| Ongoing concerns, reflection, and writeback | **[MIND loop](MIND_LOOP.md)** |
+| Optional independent reflection and state writeback | [Reflective state extension](MIND_LOOP.md) |
 | Authoring MIND, file placement, and actual request loading | **[MIND authoring and host integration](MIND_INTEGRATION.md)** |
 | Interests grounded in real exploratory activity | [Interest development](INTEREST_DEVELOPMENT.md) |
 | Scheduling, proactive contact, and extensions | [Jobs](JOBS.md), [module selection](MODULE_SELECTION.md) |

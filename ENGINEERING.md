@@ -2,7 +2,7 @@
 
 完整模块与分发代码的对应关系见[实现范围图](IMPLEMENTATION_MAP.md)。文件卡片、归档后整合、混合检索和自动联想使用宿主适配器；[整合空工作单](templates/integration-work.json)和[检索空结果](templates/retrieval-result.json)是契约填写模板，不是运行器已接受的调用参数。
 
-本工程提供持久化、记忆流水线、MIND 状态机、主动陪伴和调度器。已有 Agent 提供阅读、判断、反思以及消息通道。没有模型供应商依赖，也不创建另一套聊天入口。
+本文描述仓内 Node 扩展参考，提供持久化、记忆流水线、独立动态反思状态机、基于动态关注的主动投递和调度器。稳定 MIND 是系统背景中的读取指南；这里的状态机是额外实现选择，不是指南自动改写。已有 Agent 提供阅读、判断、反思以及消息通道。没有模型供应商依赖，也不创建另一套聊天入口。
 
 ### 先看实现边界
 
@@ -211,7 +211,7 @@ await scheduler.runDue(new Date().toISOString());
 
 ## 7. 可选兴趣发展系统
 
-兴趣发展系统（Interest Development System）的唯一模块开关是 `modules.interests`，默认 `false`。关闭时不创建兴趣目录、不调用兴趣回顾，核心 MIND 继续运行。启用示例：
+兴趣发展系统（Interest Development System）的唯一模块开关是 `modules.interests`，默认 `false`。关闭时不创建兴趣目录、不调用兴趣回顾，Node 参考的其余机制保持。启用示例：
 
 ```js
 const runtime = new CompanionRuntime({
