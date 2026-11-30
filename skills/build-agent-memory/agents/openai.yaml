@@ -1,0 +1,4 @@
+interface:
+  display_name: "Build Agent Memory"
+  short_description: "Build and validate a source-backed memory system"
+  default_prompt: "Use $build-agent-memory to build or audit a memory-only architecture for my existing Agent."

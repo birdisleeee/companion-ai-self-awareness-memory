@@ -1,6 +1,6 @@
 {
   "name": "companion-memory-architecture",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
   "description": "Source-backed memory formation, integration and recall for an existing agent; companion extensions are optional.",
@@ -13,6 +13,6 @@
     "verify": "node tools/verify-public.mjs",
     "audit": "node tools/audit-release.mjs"
   },
-  "files": ["*.md", "LICENSE", "memory-runtime.mjs", "memory-runtime.test.mjs", "runtime.mjs", "runtime.test.mjs", "runtime-interest.test.mjs", "engine/", "reference/", "templates/", "config/", "example/", "tools/", "extras/personal-reading/README.md", "extras/personal-reading/LICENSE", "!extras/personal-reading/templates/**", "!extras/personal-reading/package.json", "!extras/personal-reading/repository-extension.json"],
+  "files": ["*.md", "LICENSE", "memory-runtime.mjs", "memory-runtime.test.mjs", "runtime.mjs", "runtime.test.mjs", "runtime-interest.test.mjs", "engine/", "reference/", "templates/", "config/", "example/", "tools/", "skills/", "extras/personal-reading/README.md", "extras/personal-reading/LICENSE", "!extras/personal-reading/templates/**", "!extras/personal-reading/package.json", "!extras/personal-reading/repository-extension.json"],
   "license": "MIT"
 }

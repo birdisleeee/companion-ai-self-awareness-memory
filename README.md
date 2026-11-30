@@ -88,6 +88,12 @@ npm run verify
 
 工程仅提供空白身份与资料模板、中立工作预设和明确的合成示例。真实会话、人格内容、记忆正文与运行状态由宿主分开保存；密钥和本地凭据不进入版本库。执行约定见 [数据边界](DATA_BOUNDARY.md)与[安全和密钥纪律](SECURITY.md)。
 
+### 可复用搭建 Skill
+
+附带 **[build-agent-memory](skills/build-agent-memory/SKILL.md)**，把架构设计、现有 Agent 接线、来源与事实判断、独立复现、脱敏打包和版本发布整理成可复用流程。它不含私人记忆、角色内容、运行路径或凭据，也不默认接入 Keepalive 或动态反思。
+
+按你的 Agent 的技能安装约定导入整个 `skills/build-agent-memory/` 目录，保留其中的 `references/`、UI 元数据和 MIT 许可证。支持命名 skill 调用的环境可用：`$build-agent-memory 为我的已有 Agent 搭建或审查长期记忆架构。` 只配置本参考工程时，直接读 [AGENT_SETUP](AGENT_SETUP.md) 即可。
+
 ### 阅读索引
 
 独立 Agent 先读 **[配置与接线说明](AGENT_SETUP.md)**，实际可导入的桥接代码见[existing-agent.mjs](example/existing-agent.mjs)。
@@ -205,6 +211,12 @@ The default example covers self-selected experience, a later correction, integra
 `memory-runtime.mjs` exposes `recordEvent / extractOnce / archiveOnce / integrateOnce / context / requestParts`. `MemoryScheduler` schedules only extraction, archival, and integration. The host supplies source records and one existing task runner, then actually loads the returned instructions and data. No `reflect / compose / deliver / lookupDelivery / target` is required. See [AGENT_SETUP](AGENT_SETUP.md) for the complete reusable bridge; keep the existing chat and model integration.
 
 The project contains blank identity and record templates, neutral operating presets, and explicitly synthetic examples. Real conversations, persona content, memories, and runtime state are stored separately by the host. Keep secrets and local credentials out of version control. Follow the [data boundary](DATA_BOUNDARY.md) and [security and secret-handling rules](SECURITY.md).
+
+### Reusable builder skill
+
+**[build-agent-memory](skills/build-agent-memory/SKILL.md)** distills architecture design, existing-Agent integration, provenance, reproducibility, sanitized packaging, and version publication into a reusable workflow. It includes no private memories, persona text, deployment paths, or credentials. Keepalive and reflective state remain optional.
+
+Import the complete `skills/build-agent-memory/` directory using your Agent's skill installation convention, retaining its references, UI metadata, and MIT license. Where named skill invocation is supported, use `$build-agent-memory` to build or audit an existing Agent's memory architecture. Use [AGENT_SETUP](AGENT_SETUP.md) when you only need to configure this reference implementation.
 
 ### Reading map
 

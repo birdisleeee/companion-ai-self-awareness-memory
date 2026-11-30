@@ -6,7 +6,7 @@ import { MEMORY_CATEGORIES, createMemoryState } from '../engine/memory-store.mjs
 import { auditRelease } from './audit-release.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const allowedDirectories = new Set(['config', 'engine', 'example', 'reference', 'templates', 'tools', 'extras']);
+const allowedDirectories = new Set(['config', 'engine', 'example', 'reference', 'templates', 'tools', 'extras', 'skills']);
 const allowedRootFiles = new Set(['.gitignore', 'LICENSE', 'package.json', 'memory-runtime.mjs', 'memory-runtime.test.mjs', 'runtime.mjs', 'runtime.test.mjs', 'runtime-interest.test.mjs']);
 const files = [];
 function collect(directory) {
@@ -19,7 +19,7 @@ function collect(directory) {
     else {
       assert.ok(entry.isFile(), `Unexpected file type: ${relative}`);
       if (directory === root) assert.ok(allowedRootFiles.has(entry.name) || entry.name.endsWith('.md'), `Unexpected root file: ${relative}`);
-      assert.ok(/\.(?:md|mjs|json)$/.test(entry.name) || ['LICENSE', '.gitignore'].includes(entry.name), `Unexpected artifact: ${relative}`);
+      assert.ok(/\.(?:md|mjs|json|yaml)$/.test(entry.name) || ['LICENSE', '.gitignore'].includes(entry.name), `Unexpected artifact: ${relative}`);
       files.push({ absolute, relative: relative.replaceAll(path.sep, '/') });
     }
   }

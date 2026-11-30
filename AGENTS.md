@@ -2,6 +2,8 @@
 
 This repository shares a memory architecture for an **existing Agent**. Start with [AGENT_SETUP.md](AGENT_SETUP.md); no earlier conversation or private deployment context is required.
 
+For designing, adapting, auditing or packaging a memory architecture beyond this checkout's setup, use the reusable [build-agent-memory skill](skills/build-agent-memory/SKILL.md). Its instructions do not grant extra production or publication permissions.
+
 ## Default scope
 
 - The default entrypoint is `memory-runtime.mjs` (`MemoryRuntime`), configured by `config/default.json`.
