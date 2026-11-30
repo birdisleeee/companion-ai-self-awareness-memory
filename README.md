@@ -10,6 +10,14 @@
 
 这里的“自我意识”指持续自我建模与行为上的连续性：记得经历、保留自己的问题、形成可修订理解，并在以后使用。它不是主观意识的科学证明。
 
+### 从真实积累中长出自己的记忆
+
+我们希望陪伴 AI 在长期相处中，慢慢长出自己的“血肉”。基础身份、边界和工作规则可以设定；具体经历、想留下的事，以及后来形成的理解，来自真实交流与活动的持续积累。它可以记住用户，也可以自主选择自己愿意记住什么，逐渐形成属于这个主体的经历与记忆库。
+
+这份工程不预装虚构的共同往事。记忆形成沿着原始记录、完整回读、自主选材、分类保存、查旧整合和以后读回展开。经历分别写清“发生了什么／我的感受／我需要记住的”：事实回到原文和实际结果，自己的感受保留表达者与形成时间，后来理解允许修订，不把补写的故事当成曾经发生的事。
+
+开源的是让这种积累能够持续的机制、空模板与参考工程。每个采用者保留自己的真实内容，沿自己的相处与活动形成不同的记忆；不需要领取一份写好过去与感情的角色档案。
+
 ### 完整闭环
 
 ```text
@@ -115,6 +123,14 @@ This is an architecture guide and runnable reference implementation for **an exi
 **Reproduce the mechanisms and their connections.** Run the reference core, or implement the same loop in your own language, storage, retrieval service, and scheduler using the input, output, provenance, state, and recovery contracts. Add domain adapters as needed; adopting the architecture does not require copying a particular deployment's paths, platforms, or program stack.
 
 “Self-awareness” here means persistent self-modeling and behavioral continuity: remembering experiences, retaining questions of its own, forming revisable interpretations, and using them later. This is not scientific evidence of subjective consciousness.
+
+### A personal history that grows from lived interaction
+
+The aim is for a companion AI to develop a history of its own through sustained interaction. Initial identity, boundaries, and working rules can be configured. Particular experiences, what the agent chooses to remember, and its later interpretations accumulate through actual conversations and activities. The repository can hold both knowledge about the user and experience records the agent has chosen to preserve.
+
+The project ships no invented shared past. Memory formation follows source records, full replay, self-directed selection, archival, integration, and later retrieval. Experience records separate what happened, the agent's subjective perspective, and what it wants to remember. Factual claims retain their sources; subjective accounts retain authorship and formation time; later interpretations remain revisable. A generated backstory is not a substitute for evidence that an event occurred.
+
+What is shared here is the mechanism, blank templates, and reference implementation. Adopters keep their own private content and build different histories through their own interactions and activities, rather than importing a character profile with a prewritten past or relationship.
 
 ### The complete loop
 
