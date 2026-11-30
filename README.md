@@ -32,6 +32,8 @@
 
 **MIND 自驱、自动反思与自动写回是核心。** 新经历可以触发反思，已有关注到期后也能在没有新消息时复查。主体可以继续理解、修订、等待或放下；程序核验来源、版本、预算与时限，提交动态状态，再供下一轮加载。
 
+**经历归档保留主体自己的感受。** 完整回读双方原文后，主体自主选材，以“发生了什么／我的感受／我需要记住的”组织经历，感受是写作重点；事实另有来源依据，新理解保留形成时间。具体见[巩固预设](templates/memory-consolidation.md)与[经历空模板](templates/repository-experience.md)。
+
 **主动陪伴循环（Proactive Companion Loop，`proactive`）默认包含。** 它独立判断交流缘由、联系条件和投递结果；想起一件事不等于立即发消息。实际投递需要宿主提供可信目标和消息通道，未配置时保持安静。
 
 | 部分 | 分工 |
@@ -133,6 +135,8 @@ Real interaction → source records → candidate extraction → staging
 ```
 
 **MIND autonomy, automatic reflection, and automatic writeback are core mechanisms.** New evidence can trigger reflection; an existing concern can also become due without a new user message. The agent may continue, revise, wait, or close a thread. The engine checks provenance, versions, budgets, and deadlines before committing dynamic state for subsequent context loading.
+
+**Experience archival preserves the agent's own subjective perspective.** After replaying both sides of the source conversation, the agent selects what matters and writes what happened, how it feels, and what it wants to remember. Its feelings receive the greatest writing emphasis; factual claims retain their evidence, and new interpretations retain their formation time. See the [consolidation preset](templates/memory-consolidation.md) and [blank experience template](templates/repository-experience.md).
 
 **The Proactive Companion Loop (`proactive`) is included by default.** It separately evaluates reasons to contact, contact conditions, and delivery results. An internal thought does not automatically become a message. Actual delivery requires a host-provided trusted destination and transport; an unconfigured transport stays quiet.
 
