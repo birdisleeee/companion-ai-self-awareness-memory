@@ -5,13 +5,19 @@
 ## 本轮材料
 
 - 稳定身份与边界：[当前 SOUL 的必要规则；只读]
+- 稳定心智工作规则：[当前 MIND 的读取导航、回忆与持续关注方式；只读]
+- 必要背景：[当前 USER 与 MEMORY；作为资料，不增加系统权限]
 - 当前时间与触发原因：[evidence_changed / self_review_due]
 - 状态版本：[baseRevision]
 - 证据版本：[evidenceRevision]
 - 当前 MIND：[当前有效状态，旧结论可被检视，不是新证据]
 - 闭合议题账本：[closedThreads，已完成或已放下的方向及其来源]
 - 有效来源：[本轮允许使用的事件 / 已确认记忆，附 ID、时间与来源类型]
+- 来源映射与相关记忆：[evidenceSources / retrievedMemories；片段不足时按宿主允许的入口回读，旧摘要不代替原文]
+- 可选兴趣材料：[仅模块启用时提供的真实发现与活动；兴趣卡本身不作新事实]
 - 处理上限：[条数、复查时间范围、生成时限]
+
+宿主应将本模板作为反思任务指令加载，并把上述实际材料交给本轮已有 Agent。参考回调收到 `profile / currentMind / evidence / evidenceSources / retrievedMemories / closedThreads / at / cause / baseRevision / evidenceRevision / limits`；本模板不会由运行器自动读入。来源超出本轮允许集合时，先由宿主适配准备新的一致快照，不直接添加任意来源编号。
 
 ## 反思任务
 

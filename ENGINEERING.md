@@ -170,6 +170,8 @@ const context = runtime.context(currentQuestion, { limit: 8 });
 
 四份稳定文件按一次读取返回；宿主负责在自己的系统背景中装配一次。完整提示材料不等于模型一定执行了所有工作规则。长会话分段、语义检索、关系卡、时序预取、索引刷新和外部资料适配可按 [记忆服务网络](MEMORY_SERVICES.md) 扩展。
 
+稳定 `profiles/mind.md` 的读取导航、动态状态的权威位置、`host.reflect` 实际输入，以及任务指令模板需要宿主显式加载的步骤，集中见 [MIND 写作与宿主接线](MIND_INTEGRATION.md)。聊天视图字段是 `mind`，反思输入字段是 `currentMind`；二者均需实际进入相应请求。
+
 ## 5. 默认主动陪伴与可信投递
 
 `proactive.enabled` 默认 `true`。MIND 提供有依据的关注主题；`host.compose(context, signal)` 仍能选择 `send:false`。缺少可信目标或回调时返回 `unconfigured`。

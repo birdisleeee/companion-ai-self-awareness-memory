@@ -32,6 +32,8 @@
 
 **MIND 自驱、自动反思与自动写回是核心。** 新经历可以触发反思，已有关注到期后也能在没有新消息时复查。主体可以继续理解、修订、等待或放下；程序核验来源、版本、预算与时限，提交动态状态，再供下一轮加载。
 
+具体怎样写读取导航、把稳定 MIND 与动态状态放在哪里、由谁读进聊天和反思请求，见 **[MIND 写作与宿主接线](MIND_INTEGRATION.md)**。自驱需要宿主实际加载、调度、写回并在下轮承接；仅创建同名文件不会自动执行。
+
 **经历归档保留主体自己的感受。** 完整回读双方原文后，主体自主选材，以“发生了什么／我的感受／我需要记住的”组织经历，感受是写作重点；事实另有来源依据，新理解保留形成时间。具体见[巩固预设](templates/memory-consolidation.md)与[经历空模板](templates/repository-experience.md)。
 
 **主动陪伴循环（Proactive Companion Loop，`proactive`）默认包含。** 它独立判断交流缘由、联系条件和投递结果；想起一件事不等于立即发消息。实际投递需要宿主提供可信目标和消息通道，未配置时保持安静。
@@ -96,6 +98,7 @@ npm run verify
 | 看 BM25＋语义向量、常驻 worker 与增量索引 | [混合记忆检索引擎](HYBRID_RETRIEVAL.md) |
 | 选装回复前自动想起旧资料的 DLC | [自动联想记忆](ASSOCIATIVE_MEMORY.md)、[空配置](templates/associative-memory.json) |
 | 看自主关注、反思和写回 | **[MIND 自驱](MIND_LOOP.md)** |
+| 写 MIND、配置读取位置与实际加载 | **[MIND 写作与宿主接线](MIND_INTEGRATION.md)** |
 | 看兴趣怎样从真实探索形成 | [兴趣发展系统](INTEREST_DEVELOPMENT.md) |
 | 看调度、主动联系与可选扩展 | [任务调度](JOBS.md)、[模块选择](MODULE_SELECTION.md) |
 | 看代码接口、运行和验收 | [工程说明](ENGINEERING.md)、[验收](ACCEPTANCE.md) |
@@ -139,6 +142,8 @@ Real interaction → source records → candidate extraction → staging
 ```
 
 **MIND autonomy, automatic reflection, and automatic writeback are core mechanisms.** New evidence can trigger reflection; an existing concern can also become due without a new user message. The agent may continue, revise, wait, or close a thread. The engine checks provenance, versions, budgets, and deadlines before committing dynamic state for subsequent context loading.
+
+See **[MIND authoring and host integration](MIND_INTEGRATION.md)** for what to read, where stable rules and dynamic state live, and who loads them into chat and reflection requests. Autonomy requires actual loading, scheduling, writeback, and subsequent use; creating a file with a particular name does not start execution.
 
 **Experience archival preserves the agent's own subjective perspective.** After replaying both sides of the source conversation, the agent selects what matters and writes what happened, how it feels, and what it wants to remember. Its feelings receive the greatest writing emphasis; factual claims retain their evidence, and new interpretations retain their formation time. See the [consolidation preset](templates/memory-consolidation.md) and [blank experience template](templates/repository-experience.md).
 
@@ -207,6 +212,7 @@ The detailed guides below are in Chinese; this README provides the English overv
 | BM25, semantic vectors, a persistent worker, and incremental indexes | [Hybrid memory retrieval engine](HYBRID_RETRIEVAL.md) |
 | Optional pre-response memory association DLC | [Associative Memory Prefetch](ASSOCIATIVE_MEMORY.md), [blank configuration](templates/associative-memory.json) |
 | Ongoing concerns, reflection, and writeback | **[MIND loop](MIND_LOOP.md)** |
+| Authoring MIND, file placement, and actual request loading | **[MIND authoring and host integration](MIND_INTEGRATION.md)** |
 | Interests grounded in real exploratory activity | [Interest development](INTEREST_DEVELOPMENT.md) |
 | Scheduling, proactive contact, and extensions | [Jobs](JOBS.md), [module selection](MODULE_SELECTION.md) |
 | Code contracts, execution, and acceptance | [Engineering](ENGINEERING.md), [acceptance](ACCEPTANCE.md) |
