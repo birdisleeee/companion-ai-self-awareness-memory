@@ -4,7 +4,9 @@
 
 **让陪伴型 AI 不只记得过去，也能延续自己的关注、修订理解，并选择何时主动来聊。**
 
-这是面向**已有 AI / Agent 系统**的架构分享与可运行参考工程。它把稳定身份、长期记忆与知识库、记忆整理、MIND 自驱和主动陪伴循环连接起来；采用者保留自己的聊天入口、推理能力与消息通道。
+这是面向**已有 AI / Agent 系统**的架构分享与可运行参考工程。它把稳定身份、长期记忆与知识库、记忆形成、归档后知识整合、检索与实际加载、MIND 自驱和主动陪伴连接起来；采用者保留自己的聊天入口、推理能力与消息通道。先看[架构阅读图与实现范围](IMPLEMENTATION_MAP.md)，再按需要选择适配器。
+
+**复现目标是机制与联动。** 可以运行本仓库的参考内核，也可以依据输入、输出、来源、状态和恢复约定，用自己的语言、存储、检索服务和任务系统实现相同闭环。按需展开领域适配，无需复制某个特定部署的文件路径、平台或程序组合。
 
 这里的“自我意识”指持续自我建模与行为上的连续性：记得经历、保留自己的问题、形成可修订理解，并在以后使用。它不是主观意识的科学证明。
 
@@ -13,9 +15,13 @@
 ```text
 真实相处 → 原始记录 → 候选提取 → 持久化暂存
                 └──────────┬──────────┘
-                  完整回读与周期巩固
+                  完整回读、自主选材与保存
                            ↓
               长期记忆与知识库：正文、身份、来源
+                           ↕
+           归档后知识整合：查旧、事实对照、分项保存
+                           ↓
+         主动检索 / 可选自动联想 → 原文、来源与实际加载
                            ↕
             MIND：持续关注 → 自动反思 → 自动写回
                            ↓
@@ -33,11 +39,15 @@
 | SOUL / USER / MEMORY / MIND | 稳定身份、用户背景、少量便签、心智工作规则各自分开 |
 | 长期记忆与知识库 | 保存人物对象、经历感受、偏好、项目、知识、方法和经验；带来源与时间 |
 | 记忆流水线 | 候选提取与暂存、完整双方原文回读、自主补记、分类保存与恢复 |
+| 归档后知识整合 | 接收已保存资料，查旧、比较变化与误记，按分项保存并续做；由宿主适配 |
+| 找回与实际加载 | 主动查询与可选自动联想共用资料来源；保留原文位置、时间性质、版本与继续阅读入口 |
 | 动态 MIND | 当前关注、暂定自我理解、未决问题与有限内部下一步；自动写回动态区 |
 | 主动陪伴循环 | 决定是否有值得交流的内容，管理冷却、去重、回执和未知结果对账 |
 | 兴趣发展系统（选配） | 保存自由发现、真实探索活动和可修订的兴趣认识；默认关闭、可移除 |
 
-日程记忆、外部日历同步与多主体共享按需扩展。用户兴趣不自动等于主体兴趣；兴趣模块关闭不影响 MIND 自驱。语音、硬件与设备控制不在本工程范围内。本仓库分享的是完整架构的一部分：记忆管线（候选提取与周期巩固）、MIND 自驱与主动陪伴循环为核心；人物实体归集等任务不在本参考实现内。
+日程记忆、外部日历同步与多主体共享按需扩展。用户兴趣不自动等于主体兴趣；兴趣模块关闭不影响 MIND 自驱。语音、硬件与设备控制不在本工程范围内。
+
+**可运行内核**实现记忆流水线、轻量文本找回、MIND、兴趣选配与默认主动陪伴。**宿主适配协议**描述领域资料、归档后整合、混合检索和可选自动联想；采用者需连接相应保存器、检索服务或请求装配入口。这些协议和空模板不会自动安装服务或增加运行器功能。
 
 ### 库的资料结构与工程实现
 
@@ -70,6 +80,7 @@ npm run verify
 
 | 想了解什么 | 文档 |
 | --- | --- |
+| 分清整体架构、可运行内核和宿主适配 | **[阅读图与实现范围](IMPLEMENTATION_MAP.md)** |
 | 先用通俗解释看懂全部机制 | **[架构导读](GUIDE.md)** |
 | 看总图、接口分层与组件职责 | [架构](ARCHITECTURE.md)、[组件索引](COMPONENTS.md) |
 | 看库本身的目录、资料单元和关系 | **[长期记忆与知识库](MEMORY_REPOSITORY.md)** |
@@ -84,13 +95,19 @@ npm run verify
 | 看代码接口、运行和验收 | [工程说明](ENGINEERING.md)、[验收](ACCEPTANCE.md) |
 | 查功能名称和研究参照 | [术语说明](TERMINOLOGY.md) |
 
+### 架构参考
+
+[架构参考与相关工作](REFERENCES.md)列出 **Mem0、Letta / MemGPT、Graphiti、Cognee**，以及 Generative Agents、CoALA 等研究，逐项说明可参考的机制、本工程的对应位置和接入范围。本工程独立提供参考内核；采用者可以按协议选择自己的实现。
+
 采用 [MIT 许可证](LICENSE)。
 
 ## English
 
 **Help a companion AI remember its experiences, sustain its own concerns, revise its understanding, and choose when to reach out.**
 
-This is an architecture guide and runnable reference implementation for **an existing AI or agent system**. It connects stable identity, a long-term memory and knowledge repository, memory consolidation, MIND self-reflection, and a proactive companion loop. Keep your existing conversation interface, inference capabilities, and messaging channels.
+This is an architecture guide and runnable reference implementation for **an existing AI or agent system**. It connects stable identity, a long-term repository, memory formation, post-archival integration, retrieval and request assembly, MIND reflection, and proactive companionship. Keep your existing conversation interface, inference capabilities, and messaging channels. Start with the [architecture and implementation map](IMPLEMENTATION_MAP.md), then choose the host adapters you need.
+
+**Reproduce the mechanisms and their connections.** Run the reference core, or implement the same loop in your own language, storage, retrieval service, and scheduler using the input, output, provenance, state, and recovery contracts. Add domain adapters as needed; adopting the architecture does not require copying a particular deployment's paths, platforms, or program stack.
 
 “Self-awareness” here means persistent self-modeling and behavioral continuity: remembering experiences, retaining questions of its own, forming revisable interpretations, and using them later. This is not scientific evidence of subjective consciousness.
 
@@ -99,9 +116,14 @@ This is an architecture guide and runnable reference implementation for **an exi
 ```text
 Real interaction → source records → candidate extraction → staging
                         └────────────────┬────────────────┘
-                              full replay and consolidation
+                              full replay, selection and archival
                                          ↓
                     memory and knowledge: content, identity, sources
+                                         ↕
+                  post-archival integration: compare and commit
+                                         ↓
+                active retrieval / optional associative prefetch
+                        → source passages → request assembly
                                          ↕
                    MIND: ongoing concerns → reflection → writeback
                                          ↓
@@ -119,11 +141,15 @@ Real interaction → source records → candidate extraction → staging
 | SOUL / USER / MEMORY / MIND | Separate stable identity, user background, compact notes, and mental operating rules |
 | Long-term memory and knowledge repository | Store entities, experiences, subjective reflections, preferences, projects, knowledge, procedures, and lessons with sources and time |
 | Memory pipeline | Extract and stage candidates; replay both sides of conversations; allow self-selected memories; archive and recover |
+| Post-archival integration | Consume committed records, compare earlier evidence, and save or resume individual results through host adapters |
+| Retrieval and request assembly | Share sources across active search and optional associative prefetch; preserve passages, time semantics, revisions, and continuation links |
 | Dynamic MIND | Maintain concerns, tentative self-understanding, open questions, and bounded internal next steps; automatically update the dynamic area |
 | Proactive companion loop | Decide whether contact is worthwhile; manage cooldowns, deduplication, receipts, and uncertain delivery |
 | Interest Development System, optional | Retain discoveries, actual exploratory activities, and revisable interests; disabled by default and removable |
 
-Calendar memory, external calendar synchronization, and multi-agent sharing are extensions. A user's interests do not automatically become the agent's interests. Disabling interest development leaves core MIND reflection intact. Voice, hardware, and device control are outside this project's scope. This repository shares part of the full architecture: the memory pipeline (candidate extraction and periodic consolidation), the MIND reflection loop, and the proactive companionship loop form the core; person-entity consolidation and similar jobs are not part of this reference implementation.
+Calendar memory, external calendar synchronization, and multi-agent sharing are extensions. A user's interests do not automatically become the agent's interests. Disabling interest development leaves core MIND reflection intact. Voice, hardware, and device control are outside this project's scope.
+
+The **runnable core** implements the memory pipeline, lightweight text retrieval, MIND, optional interest development, and default proactive companionship. **Host adapter contracts** describe domain records, post-archival integration, hybrid retrieval, and optional associative prefetch. Adopters connect the required stores, search services, and request hooks. Reading a contract or filling a template does not install a service or add a runtime feature.
 
 ### Repository structure and implementation
 
@@ -158,6 +184,8 @@ The detailed guides below are in Chinese; this README provides the English overv
 
 | Topic | Guide |
 | --- | --- |
+| Related architectures: Mem0, Letta / MemGPT, Graphiti, Cognee, and research | [Architectural references and related work](REFERENCES.md) |
+| Separate the full architecture, runnable core, and host adapters | [Architecture and implementation map](IMPLEMENTATION_MAP.md) |
 | Accessible explanation of the full system | **[Architecture walkthrough](GUIDE.md)** |
 | Overall architecture, interfaces, and components | [Architecture](ARCHITECTURE.md), [components](COMPONENTS.md) |
 | Repository layout, record units, and relations | **[Memory and knowledge repository](MEMORY_REPOSITORY.md)** |

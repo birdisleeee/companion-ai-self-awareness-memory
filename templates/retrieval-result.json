@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "templateOnly": true,
+  "implementedBy": "host-adapter",
+  "purpose": "主动检索与可选自动联想共用的空白返回契约；需要宿主适配器实现，不是参考运行器已接受的字段。",
+  "request": {
+    "query": "",
+    "scope": "",
+    "mode": "",
+    "limit": null
+  },
+  "response": {
+    "status": "",
+    "indexVersion": "",
+    "generatedAt": null,
+    "hits": [],
+    "nextCursor": null,
+    "degradedReason": null
+  },
+  "hitTemplate": {
+    "sourceRef": "",
+    "sourceRevision": "",
+    "domain": "",
+    "text": "",
+    "span": {
+      "unit": "",
+      "start": null,
+      "end": null
+    },
+    "excerptState": "",
+    "nextCursor": null,
+    "time": {
+      "value": null,
+      "kind": "unknown",
+      "precision": "",
+      "basis": ""
+    },
+    "freshness": "",
+    "assessment": ""
+  }
+}

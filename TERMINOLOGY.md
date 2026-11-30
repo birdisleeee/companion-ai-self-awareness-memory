@@ -25,12 +25,16 @@
 | 近期消息线索 | Recent-message Cues | 为查询准备短提示 |
 | 时序线索预取 | Temporal Context Prefetch | 提前准备当日或近期材料 |
 | 词项权重检索 | Term-weighted Retrieval | 按词项匹配与权重定位资料 |
+| 混合记忆检索 | Hybrid Memory Retrieval | 共用资料范围的关键词与向量召回，去重并保留原文位置 |
+| 联想记忆预取 | Associative Memory Prefetch | 在实际请求前按开关准备少量相关原文，不改变原始消息 |
 | 历史会话全文检索 | Conversation Full-text Search | 从原始记录找原话与上下文 |
 | 实体与关系导航 | Entity and Relation Navigation | 沿对象身份与关联找资料 |
 | 检索上下文缓存 | Retrieval Context Cache | 暂存可重建、有版本的提示包 |
 | 工作上下文 | Working Context | 本轮实际输入的背景与相关材料 |
 
 TF-IDF 表示词频与逆文档频率的权重方法；BM25 是常见文本相关性排序方法。工程的轻量词项查找与外部全文索引、向量检索分别说明，不用一个“语义搜索”统称。
+
+混合记忆检索与联想记忆预取是宿主适配职责，后者可关闭；主动查找仍由主体按需使用。术语描述机制，不绑定某个嵌入模型、供应商、运行钟点或平台。
 
 长期记忆与知识库是资料层的职责名称，详见 [库的结构](MEMORY_REPOSITORY.md)。记忆整理、检索服务和当前工作上下文分别围绕这个资料层工作；完整名称不代表一种特定数据库产品或学界唯一标准。
 
@@ -51,6 +55,8 @@ TF-IDF 表示词频与逆文档频率的权重方法；BM25 是常见文本相�
 | 外部日历同步 | External Calendar Synchronization | 选配的外部日历输入，与日程归档分开 |
 
 ## 4. 通用研究概念
+
+开源项目及研究与本架构的逐项对应关系见[架构参考与相关工作](REFERENCES.md)，包括 Mem0、Letta / MemGPT、Graphiti 和 Cognee。参考项目不构成当前运行依赖。
 
 **情景记忆（episodic memory）**关注具体经历及情境；**语义记忆（semantic memory）**关注较稳定的知识和概括；**工作记忆（working memory）**关注当前正在使用的材料。工程暂存区是持久工作队列，不直接等同心理学工作记忆。
 

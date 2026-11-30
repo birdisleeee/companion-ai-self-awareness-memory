@@ -1,6 +1,6 @@
 # 架构与工程接点
 
-面向已有 AI / Agent 系统：保留宿主的交互入口、推理能力和通道，复用记忆、MIND 与主动陪伴机制。通俗解释见 [GUIDE.md](GUIDE.md)。
+面向已有 AI / Agent 系统：保留宿主的交互入口、推理能力和通道，复用记忆、MIND 与主动陪伴机制。先看[实现范围](IMPLEMENTATION_MAP.md)，通俗解释见 [GUIDE.md](GUIDE.md)。
 
 ## 1. 总体数据流
 
@@ -14,10 +14,14 @@ flowchart TD
   R[相关旧记忆] --> C
   C --> D[领域路由与分类保存]
   D --> K[长期记忆与知识库]
-  K -.-> Z[归档后知识整合：宿主扩展]
+  K -.-> Z[归档后知识整合：接收、查旧、事实对照、分项保存]
   Z -.-> K
   K --> R
-  K --> Q[检索与上下文准备]
+  K --> Q[找回、原文回读与实际请求装配]
+  K -.-> V[混合检索服务：关键词与向量适配]
+  V -.-> Q
+  H -.-> U[可选自动联想：一次有限预取]
+  U -.-> V
   L --> Q
   Q --> H
   F[SOUL / USER / MEMORY / MIND 工作背景] --> H
@@ -42,6 +46,8 @@ flowchart TD
 图中的长期记忆与知识库有独立的资料结构：人物与对象、经历、项目、知识与方法、来源与关联。它的内部图、目录协议和空卡见 [MEMORY_REPOSITORY.md](MEMORY_REPOSITORY.md)。写入流程见 [MEMORY_PIPELINE.md](MEMORY_PIPELINE.md)，找回和上下文服务见 [MEMORY_SERVICES.md](MEMORY_SERVICES.md)。
 
 图同时画出可由宿主采用的接点。旧资料补读、专用领域保存与[归档后知识整合](POST_ARCHIVAL_INTEGRATION.md)需要相应适配器；不能把总体架构图当作当前代码全部内置能力。实际实现范围见 [ENGINEERING.md](ENGINEERING.md)。
+
+主动检索是主体按需调用的读入口；自动联想是宿主请求前的可选预取，两者可以共用同一检索服务。原始消息保持独立身份，附加资料只进入本次实际请求，避免下一轮候选提取把附文重新当成用户原话。生成缓存、装入请求、主体使用分别核验。
 
 ## 2. 五个数据层
 

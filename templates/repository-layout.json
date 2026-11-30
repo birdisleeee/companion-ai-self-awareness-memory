@@ -35,11 +35,14 @@
       "logicalAreasField": "logicalAreas",
       "canonicalUnit": "宿主领域适配器管理的资料卡、经历正文和原始材料；稳定 ID 与来源关系独立于文件名。",
       "adapterContract": [
-        "按领域选择必要目标，不把一条内容复制到所有分区。",
+        "按人物、项目或知识主题选择必要目标，不把一条内容复制到所有分区。",
+        "人物偏好、相处约定、自己的日记与个人计划归相应人物；财务按需展开，不自动创建工程项目。",
+        "新建工程或研究项目之前先核对唯一项目身份、已知别名与所属专题，专题引用主档。",
         "校验稳定身份、资料主体、作者、原始来源、认识性质和有效时间。",
         "提交前读实际旧资料，区分新增、变化、纠正和不确定。",
         "按稳定目标原子保存，并读回真实结果；多文件目标逐项保留提交凭据。",
-        "保存成功后再更新目录和可重建检索索引；缓存不反写资料正文。"
+        "保存成功后再更新目录和可重建检索索引；缓存不反写资料正文。",
+        "稳定 MIND 工作规则、动态 MIND 状态与有作者的日记分别管理，资料变更须由宿主显式接入后续读取。"
       ],
       "boundary": "这是可复用的文件组织蓝图；专用实体消歧、健康合并、项目保存由采用者的领域适配器完成。"
     }
@@ -94,7 +97,7 @@
       "pathPattern": ["persons/{personId}/experiences/{YYYY-MM-DD}/{entryId}.md"],
       "unit": "一次有时间、经过、作者感受与保留理由的经历",
       "refs": ["entryId", "personId", "author", "sourceRefs", "links"],
-      "genericCategories": ["experience", "reflection"],
+      "genericCategories": ["experience", "lesson", "reflection"],
       "adapterResponsibilities": "日期用于定位而非充当唯一身份；多人物经历共用 stableId 与来源关系，不重复声称发生多次。事实、作者感受和推断分别标明。"
     },
     {
@@ -116,22 +119,50 @@
       "adapterResponsibilities": "实体独立于某个人的目录存在，人物通过稳定引用关联；别名消歧和属性变化有依据，路径相同或标题相近不自动视为同一对象。"
     },
     {
-      "id": "thematic-preferences",
+      "id": "person-preferences-and-agreements",
       "mode": "blueprint",
-      "pathPattern": ["preferences/themes/{themeId}.md"],
-      "unit": "一个主题下有对象、观察与适用时间的偏好记录",
-      "refs": ["themeId", "subjectRefs", "sourceRefs", "links"],
-      "genericCategories": ["profile"],
-      "adapterResponsibilities": "主题与人物以引用连接，保留偏好变化；用户偏好不直接转换成主体兴趣，也不以固定提及次数自动确认。"
+      "pathPattern": ["persons/{personId}/preferences/index.md", "persons/{personId}/preferences/themes/{themeId}.md", "persons/{personId}/preferences/agreements/{entryId}.md"],
+      "unit": "某个人物的偏好主题、相处约定及其入口",
+      "refs": ["personId", "themeId", "entryId", "subjectRefs", "sourceRefs", "links"],
+      "genericCategories": ["profile", "commitment"],
+      "adapterResponsibilities": "偏好与约定直接归相应人物，保留参与方、情境、来源与适用时间；约定不授予工具权限。用户偏好不直接转换成主体兴趣，也不以固定提及次数自动确认。"
+    },
+    {
+      "id": "person-diaries",
+      "mode": "blueprint",
+      "pathPattern": ["persons/{personId}/diary/{YYYY-MM-DD}/{entryId}.md"],
+      "unit": "主体自己的日记、当时感受与后来理解",
+      "refs": ["personId", "entryId", "author", "subjectRefs", "sourceRefs", "links"],
+      "genericCategories": ["experience", "reflection"],
+      "adapterResponsibilities": "日记归表达者，正文与处理回执分开；保留作者、表达时间、真实经历来源和主观性质，不把感受当他人事实，不把保存日记当动态 MIND 已更新。"
+    },
+    {
+      "id": "person-plans",
+      "mode": "blueprint",
+      "pathPattern": ["persons/{personId}/plans/{planId}/overview.md"],
+      "unit": "当事人的个人生活计划及有来源的进展",
+      "refs": ["personId", "planId", "subjectRefs", "sourceRefs", "links"],
+      "genericCategories": ["profile", "commitment", "experience"],
+      "adapterResponsibilities": "个人计划归当事人，计划、已确认承诺与实际完成分别标明；有目标或截止日期不自动成为工程项目。相关项目只通过稳定引用连接，不重复保存同一经历。"
+    },
+    {
+      "id": "person-finance",
+      "mode": "blueprint",
+      "optional": true,
+      "pathPattern": ["persons/{personId}/finance/overview.md", "persons/{personId}/finance/entries/{entryId}.md"],
+      "unit": "有来源和访问范围的个人财务资料、计划或正式报告",
+      "refs": ["personId", "entryId", "author", "subjectRefs", "sourceRefs", "links"],
+      "genericCategories": ["profile", "experience", "knowledge"],
+      "adapterResponsibilities": "只有采用者明确需要时才展开；区分聊天报告、计划和有实际回执的结果，保留主体与来源版本。保存或读取不授予支付、交易或外部账户权限；秘密凭据不进入资料正文。"
     },
     {
       "id": "projects",
       "mode": "blueprint",
-      "pathPattern": ["projects/{projectId}/overview.md", "projects/{projectId}/decisions/{decisionId}.md", "projects/{projectId}/progress/{YYYY-MM-DD}.md", "projects/{projectId}/people.md", "projects/{projectId}/index.md"],
-      "unit": "项目总览、具体决定、按期进展、参与者引用与导航",
-      "refs": ["projectId", "decisionId", "subjectRefs", "sourceRefs", "links"],
+      "pathPattern": ["projects/{projectId}/identity.json", "projects/{projectId}/overview.md", "projects/{projectId}/decisions/{decisionId}.md", "projects/{projectId}/progress/{YYYY-MM-DD}.md", "projects/{projectId}/topics/{topicId}/overview.md", "projects/{projectId}/lessons/{entryId}.md", "projects/{projectId}/people.md", "projects/{projectId}/index.md"],
+      "unit": "唯一项目身份与主档、具体决定、按期进展、子专题、项目经验及导航",
+      "refs": ["projectId", "topicId", "decisionId", "entryId", "subjectRefs", "sourceRefs", "links"],
       "genericCategories": ["knowledge", "commitment", "lesson", "experience"],
-      "adapterResponsibilities": "总览只提炼当前有效背景；决定保留理由和来源，进展区分计划与真实结果，参与者引用已有对象身份，索引指向实际资料。"
+      "adapterResponsibilities": "新建前核对项目身份、别名和主档；同一项目的专题沿 projectId 引用，不因改名或新增子模块重复建档。个人计划归人物。总览提炼当前有效背景，决定保留理由和来源，进展区分计划与真实结果，参与者引用已有对象身份，项目经验保留原情境。"
     },
     {
       "id": "knowledge-and-manuals",
@@ -140,16 +171,7 @@
       "unit": "一份有来源的知识说明或操作手册",
       "refs": ["topicId", "manualId", "sourceRefs", "links"],
       "genericCategories": ["knowledge", "lesson"],
-      "adapterResponsibilities": "保留知识来源、版本与适用条件；手册是参考材料，不授予工具权限，不把会操作误写为已执行。"
-    },
-    {
-      "id": "commitments-and-development",
-      "mode": "blueprint",
-      "pathPattern": ["self-development/commitments/{entryId}.md", "self-development/lessons/{entryId}.md", "self-development/behavior/{entryId}.md"],
-      "unit": "一项明确约定、一条有依据的教训或一份行为改进记录",
-      "refs": ["entryId", "author", "subjectRefs", "sourceRefs", "links"],
-      "genericCategories": ["commitment", "lesson", "reflection"],
-      "adapterResponsibilities": "区分约定、观察与暂定改进方向，保留修订依据；可供 MIND 比较，不自动修改稳定身份或工具权限。"
+      "adapterResponsibilities": "方法与可复用经验按知识主题或手册归属，项目经验可保留项目上下文并关联此处；保留来源、版本与适用条件。手册是参考材料，不授予工具权限，不把会操作误写为已执行。"
     },
     {
       "id": "calendar",
@@ -202,6 +224,8 @@
     "空模板中的空字符串、空数组与 null 是未填写位置，不表示已确认的事实或可直接提交的有效对象。",
     "sourceRefs 必须解析到允许访问的真实原始记录；资料关系用稳定引用表示，不要求图数据库。",
     "资料库保存经历、知识与来源；MIND 和可选兴趣发展状态保留各自的运行状态，不作为资料库事实来源自动倒灌。",
+    "commitment、lesson 和 reflection 是通用内容类别，不要求独立自我提升资料区；按人物约定、对应经历、知识主题或项目归属。",
+    "稳定 MIND 工作规则、动态权威状态、可重建动态投影和有作者的日记分别管理；改变资料正文不自动证明下轮上下文已加载。",
     "单主体保留基本私有权限、原子保存、必要写入锁和来源凭据；跨身份共享作为独立选配层。"
   ]
 }

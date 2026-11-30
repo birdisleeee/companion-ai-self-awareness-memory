@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "templateOnly": true,
+  "implementedBy": "host-adapter",
+  "purpose": "归档后知识整合的空白工作单；空值不表示有效任务，不是 runtime.mjs 输入协议。",
+  "workId": "",
+  "scope": "",
+  "policyVersion": "",
+  "checkpoint": {
+    "previous": null,
+    "current": null,
+    "continuityStatus": ""
+  },
+  "archiveBatchId": "",
+  "memoryIds": [],
+  "inputFingerprints": [],
+  "sourceSnapshot": [],
+  "targetSnapshots": [],
+  "judgment": {
+    "status": "",
+    "frozenResponseRef": null,
+    "sourceVersion": null
+  },
+  "itemTemplate": {
+    "itemId": "",
+    "targetId": "",
+    "baseRevision": null,
+    "decision": "",
+    "affectedClaim": "",
+    "sourceRefs": [],
+    "state": "",
+    "receiptRef": null,
+    "readbackStatus": "",
+    "deferredReason": null
+  },
+  "items": [],
+  "receipts": [],
+  "nextCursor": null
+}
