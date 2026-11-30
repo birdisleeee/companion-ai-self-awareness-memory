@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "templateOnly": true,
+  "implementedBy": "host-adapter",
+  "module": "associative-memory-prefetch",
+  "optional": true,
+  "enabledByDefault": false,
+  "purpose": "自动联想记忆的宿主配置模板；参考运行器不自动解析。服务、入口与范围由采用者填写，凭据及运行资料留在仓库外。",
+  "binding": {
+    "allowedEntrypoints": [],
+    "scope": "",
+    "retrievalServiceRef": ""
+  },
+  "settings": {
+    "key": "associativeMemoryEnabled",
+    "readTimeoutMs": 2000,
+    "onUnknown": "skip",
+    "writer": "trusted-user-settings",
+    "reader": "host-prefetch-adapter"
+  },
+  "query": {
+    "source": "latest-original-user-message",
+    "logicalQueriesPerTurn": 1,
+    "rewrite": false,
+    "split": false,
+    "keywordTopK": 3,
+    "semanticTopK": 3,
+    "maxMergedHits": 6,
+    "minimumSimilarityScore": null,
+    "generativeReranking": false
+  },
+  "budget": {
+    "totalPreparationMs": 7000,
+    "automaticRetries": 0,
+    "appendixMaxCodePoints": 12000,
+    "appendixBudgetIsExample": true
+  },
+  "delivery": {
+    "maxAppendicesPerTurn": 1,
+    "preserveOriginalMessage": true,
+    "verifySourceVersionAndSpan": true,
+    "rejectChangedTurn": true,
+    "onFailure": "skip-current-appendix",
+    "allowCrossMessageCacheReuse": false
+  },
+  "referenceRetrievalProfile": {
+    "keyword": "BM25",
+    "chineseTokenizer": "jieba",
+    "embeddingModel": "Qwen/Qwen3-Embedding-0.6B",
+    "modelRevision": "",
+    "embeddingRuntime": "sentence-transformers",
+    "vectorStore": "LanceDB",
+    "sharedPersistentWorker": true,
+    "replaceable": true
+  }
+}

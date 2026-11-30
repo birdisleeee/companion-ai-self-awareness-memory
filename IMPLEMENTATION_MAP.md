@@ -47,8 +47,8 @@
 | --- | --- | --- |
 | 文件卡片与领域保存 | 人物身份、偏好与约定、健康、个人资料、工程项目等专用目录和保存规则 | [资料库](MEMORY_REPOSITORY.md)、[目录协议](templates/repository-layout.json) |
 | 归档后知识整合 | 真实归档回执、连续批次接收、旧资料回读、事实对照、分项保存与恢复 | [整合协议](POST_ARCHIVAL_INTEGRATION.md)、[空工作单](templates/integration-work.json) |
-| 混合记忆检索 | 关键词与向量候选、范围过滤、索引版本、去重、原文跨度和继续阅读 | [记忆服务](MEMORY_SERVICES.md)、[空检索结果](templates/retrieval-result.json) |
-| 可选自动联想 | 请求前有限检索、明确开关、失败降级、附加证据与原始消息隔离 | [记忆服务](MEMORY_SERVICES.md) |
+| 混合记忆检索 | BM25＋嵌入召回、常驻 worker、增量索引、范围过滤、原文跨度和继续阅读 | [引擎说明](HYBRID_RETRIEVAL.md)、[空检索结果](templates/retrieval-result.json) |
+| 可选自动联想 DLC | 请求前一次有限检索、默认关闭、共用后端、失败降级与原始消息隔离 | [自动联想记忆](ASSOCIATIVE_MEMORY.md)、[空配置](templates/associative-memory.json) |
 | 领域变化进入 MIND | 将提交和来源失效映射到核心证据层，再由下轮反思使用 | [整合与 MIND 接线](POST_ARCHIVAL_INTEGRATION.md#7-与调度mind-和索引的接线) |
 | 日程与外部日历 | 两个独立来源入口，分别管理身份、版本和完成状态 | [模块选择](MODULE_SELECTION.md) |
 | 多主体共享 | 共同资料范围、跨账号权限与各自私有状态隔离 | [数据边界](DATA_BOUNDARY.md) |

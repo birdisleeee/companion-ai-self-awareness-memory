@@ -49,6 +49,8 @@
 
 日程记忆、外部日历同步与多主体共享按需扩展。用户兴趣不自动等于主体兴趣；兴趣模块关闭不影响 MIND 自驱。语音、硬件与设备控制不在本工程范围内。
 
+**可选 DLC：[自动联想记忆](ASSOCIATIVE_MEMORY.md)。** 默认关闭；开启后，以最新用户原话做一次混合查询，关键词和语义各取首批 3 项，去重后最多 6 个原文片段进入本轮请求。它与主动查询共用[混合记忆检索引擎](HYBRID_RETRIEVAL.md)：BM25＋Qwen 嵌入＋常驻 worker，可替换后端。DLC 提供机制、空配置与宿主协议，由采用者接入现有聊天入口。
+
 **可运行内核**实现记忆流水线、轻量文本找回、MIND、兴趣选配与默认主动陪伴。**宿主适配协议**描述领域资料、归档后整合、混合检索和可选自动联想；采用者需连接相应保存器、检索服务或请求装配入口。这些协议和空模板不会自动安装服务或增加运行器功能。
 
 ### 库的资料结构与工程实现
@@ -91,6 +93,8 @@ npm run verify
 | 看事实怎样判定，矛盾和订正怎样处理 | [事实判断协议](FACT_ASSESSMENT.md) |
 | 接入归档后的旧资料整理和关系维护 | [归档后知识整合协议](POST_ARCHIVAL_INTEGRATION.md) |
 | 看查找、预取、缓存与上下文 | [记忆服务](MEMORY_SERVICES.md) |
+| 看 BM25＋语义向量、常驻 worker 与增量索引 | [混合记忆检索引擎](HYBRID_RETRIEVAL.md) |
+| 选装回复前自动想起旧资料的 DLC | [自动联想记忆](ASSOCIATIVE_MEMORY.md)、[空配置](templates/associative-memory.json) |
 | 看自主关注、反思和写回 | **[MIND 自驱](MIND_LOOP.md)** |
 | 看兴趣怎样从真实探索形成 | [兴趣发展系统](INTEREST_DEVELOPMENT.md) |
 | 看调度、主动联系与可选扩展 | [任务调度](JOBS.md)、[模块选择](MODULE_SELECTION.md) |
@@ -153,6 +157,8 @@ Real interaction → source records → candidate extraction → staging
 
 Calendar memory, external calendar synchronization, and multi-agent sharing are extensions. A user's interests do not automatically become the agent's interests. Disabling interest development leaves core MIND reflection intact. Voice, hardware, and device control are outside this project's scope.
 
+**Optional DLC: [Associative Memory Prefetch](ASSOCIATIVE_MEMORY.md).** Disabled by default. When enabled, it submits the latest original user message as one hybrid query, retrieves up to three keyword and three semantic candidates, and attaches at most six deduplicated source passages to the current request. It shares the [hybrid memory retrieval engine](HYBRID_RETRIEVAL.md) with explicit search: BM25, Qwen embeddings, and a persistent worker, with replaceable backends. The DLC supplies the mechanism, blank configuration, and host contracts for integration into an existing chat entrypoint.
+
 The **runnable core** implements the memory pipeline, lightweight text retrieval, MIND, optional interest development, and default proactive companionship. **Host adapter contracts** describe domain records, post-archival integration, hybrid retrieval, and optional associative prefetch. Adopters connect the required stores, search services, and request hooks. Reading a contract or filling a template does not install a service or add a runtime feature.
 
 ### Repository structure and implementation
@@ -198,6 +204,8 @@ The detailed guides below are in Chinese; this README provides the English overv
 | Evidence, conflicting claims, and corrections | [Claim assessment](FACT_ASSESSMENT.md) |
 | Connecting downstream record and relation maintenance | [Post-archival integration](POST_ARCHIVAL_INTEGRATION.md) |
 | Retrieval, prefetch, caches, and context | [Memory services](MEMORY_SERVICES.md) |
+| BM25, semantic vectors, a persistent worker, and incremental indexes | [Hybrid memory retrieval engine](HYBRID_RETRIEVAL.md) |
+| Optional pre-response memory association DLC | [Associative Memory Prefetch](ASSOCIATIVE_MEMORY.md), [blank configuration](templates/associative-memory.json) |
 | Ongoing concerns, reflection, and writeback | **[MIND loop](MIND_LOOP.md)** |
 | Interests grounded in real exploratory activity | [Interest development](INTEREST_DEVELOPMENT.md) |
 | Scheduling, proactive contact, and extensions | [Jobs](JOBS.md), [module selection](MODULE_SELECTION.md) |
