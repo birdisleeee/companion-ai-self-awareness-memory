@@ -34,3 +34,5 @@ npm run audit -- --git
 The example must run without a model request or external message. Validate that no `mind/`, `proactive/` or `interests/` state directory is created by the default path, that a saved correction can be retrieved after restart, and that repeating a scheduler slot does not repeat work. Use the release audit's file allowlist; a new allowlisted file must be staged before the Git-index audit can pass.
 
 Report separately: program checks, source delivery, actual host request loading, and semantic behavior. For code changes, run relevant tests and then the release checks. Publish only within the user's authorized scope and verify the effective Git identity.
+
+For actual model quality, follow [EVALUATION.md](EVALUATION.md). `npm run evaluate` without an adapter reports `not_run`; deterministic harness tests are not semantic scores. Keep all generated reports and adapters outside the source tree. Never give grader gold answers to the model, hide failed runs, or score emotional intensity or a required memory count.

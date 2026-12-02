@@ -6,7 +6,7 @@ import { MEMORY_CATEGORIES, createMemoryState } from '../engine/memory-store.mjs
 import { auditRelease } from './audit-release.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const allowedDirectories = new Set(['config', 'engine', 'example', 'reference', 'templates', 'tools', 'extras', 'skills']);
+const allowedDirectories = new Set(['config', 'engine', 'example', 'evaluation', 'reference', 'templates', 'tools', 'extras', 'skills']);
 const allowedRootFiles = new Set(['.gitignore', 'LICENSE', 'package.json', 'memory-runtime.mjs', 'memory-runtime.test.mjs', 'runtime.mjs', 'runtime.test.mjs', 'runtime-interest.test.mjs']);
 const files = [];
 function collect(directory) {

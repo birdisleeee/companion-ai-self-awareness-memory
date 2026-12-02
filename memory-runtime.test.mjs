@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MemoryRuntime, MemoryScheduler, FileScheduleStore } from './memory-runtime.mjs';
 import { createMemoryHost } from './engine/memory-host.mjs';
-import { AT, FIRST_EVENTS, CORRECTION_EVENT, memoryId, syntheticMemoryTask } from './example/memory-host.mjs';
+import { AT, FIRST_EVENTS, CORRECTION_EVENT, syntheticMemoryTask } from './example/memory-host.mjs';
 
 function fixture(t, runTask = syntheticMemoryTask) {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'memory-core-test-'));
@@ -24,6 +24,56 @@ async function initial(runtime) {
   const result = await runtime.maintain(AT);
   assert.equal(result.archive.status, 'complete'); assert.equal(result.integration.status, 'complete');
 }
+
+test('host assigns batch-scoped version identities when a model reuses the same draft topic', async t => {
+  let archiveInput;
+  const { runtime, host } = fixture(t, request => {
+    if (request.task === 'integrate') return { links: [] };
+    if (request.task !== 'archive') return syntheticMemoryTask(request);
+    archiveInput = request.data;
+    const event = request.data.events.find(item => item.role === 'user');
+    return [{ id: 'synthetic-repeated-topic', category: 'knowledge', text: event.text,
+      sourceRefs: [event.id], epistemicStatus: 'reported', candidateIds: request.data.candidates.map(item => item.id) }];
+  });
+  await initial(runtime);
+  const first = runtime.memoryStore.load().memories[0];
+  runtime.recordEvent(CORRECTION_EVENT);
+  assert.equal((await runtime.maintain(CORRECTION_EVENT.at)).archive.status, 'complete');
+  const memories = runtime.memoryStore.load().memories;
+  assert.equal(memories.length, 2); assert.notEqual(memories[0].id, memories[1].id);
+  assert.equal(memories[0].id, first.id); assert.equal(memories[0].text, first.text);
+  const replay = await host.archive(archiveInput);
+  assert.equal(replay[0].id, memories[1].id);
+});
+
+test('batch scoping does not hide duplicate draft names inside one archival decision', async t => {
+  const { runtime } = fixture(t, request => {
+    const result = syntheticMemoryTask(request);
+    if (request.task !== 'archive') return result;
+    return result.map(item => ({ ...item, id: 'synthetic-duplicate-draft' }));
+  });
+  FIRST_EVENTS.forEach(event => runtime.recordEvent(event));
+  await runtime.extractOnce(AT);
+  assert.equal((await runtime.archiveOnce(AT)).status, 'failed');
+  assert.equal(runtime.memoryStore.load().memories.length, 0);
+  assert.ok(runtime.memoryStore.load().candidates.every(item => item.status === 'pending'));
+});
+
+test('batch-scoped new records coexist with legacy IDs without rewriting saved memories', async t => {
+  const { directory, host } = fixture(t);
+  const direct = Object.fromEntries(['extract', 'archive', 'integrate'].map(task => [task, input => syntheticMemoryTask({ task, data: input })]));
+  const legacy = new MemoryRuntime({ directory, host: direct }).initialize();
+  await initial(legacy);
+  const originals = legacy.memoryStore.load().memories.map(item => ({ id: item.id, text: item.text }));
+  const current = new MemoryRuntime({ directory, host }).initialize();
+  current.recordEvent(CORRECTION_EVENT);
+  const result = await current.maintain(CORRECTION_EVENT.at);
+  assert.equal(result.archive.status, 'complete'); assert.equal(result.integration.links, 1);
+  const state = current.memoryStore.load();
+  for (const old of originals) assert.equal(state.memories.find(item => item.id === old.id)?.text, old.text);
+  assert.ok(state.memories.some(item => /^[a-z]+-[a-f\d]{32}$/.test(item.id) && item.sourceRefs.includes(CORRECTION_EVENT.id)));
+  assert.equal(current.context('蓝色').relations[0].kind, 'corrects');
+});
 
 test('memory-only default creates no reflection, wake, interest or transport state', async t => {
   const calls = [];
@@ -64,7 +114,7 @@ test('integration brings a differently worded update alongside a hit on the old 
   const update = { ...CORRECTION_EVENT, text: '合成演示：准确的颜色为绿色。' };
   runtime.recordEvent(update); await runtime.maintain(update.at);
   const view = runtime.context('蓝色');
-  assert.ok(view.memories.some(item => item.id === memoryId(update)));
+  assert.ok(view.memories.some(item => item.sourceRefs.includes(update.id)));
   assert.equal(view.relations[0].kind, 'corrects');
 });
 
@@ -88,7 +138,7 @@ test('frozen integration decision resumes after interrupted save without recalli
 test('revocation during integration rejects frozen input and never installs the relation', async t => {
   let runtime;
   const found = fixture(t, request => {
-    if (request.task === 'integrate' && request.data.newMemoryIds.includes(memoryId(CORRECTION_EVENT))) runtime.revokeSource(CORRECTION_EVENT.id, CORRECTION_EVENT.at);
+    if (request.task === 'integrate' && request.data.memories.some(item => request.data.newMemoryIds.includes(item.id) && item.sourceRefs.includes(CORRECTION_EVENT.id))) runtime.revokeSource(CORRECTION_EVENT.id, CORRECTION_EVENT.at);
     return syntheticMemoryTask(request);
   });
   runtime = found.runtime; await initial(runtime);

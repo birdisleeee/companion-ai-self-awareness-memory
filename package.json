@@ -7,12 +7,13 @@
   "main": "./memory-runtime.mjs",
   "engines": { "node": ">=20" },
   "scripts": {
-    "test": "node --test memory-runtime.test.mjs reference/mind-engine.test.mjs engine/memory-pipeline.test.mjs engine/context-builder.test.mjs engine/interest-engine.test.mjs engine/proactive-engine.test.mjs engine/scheduler.test.mjs runtime.test.mjs runtime-interest.test.mjs tools/audit-release.test.mjs",
+    "test": "node --test memory-runtime.test.mjs reference/mind-engine.test.mjs engine/memory-pipeline.test.mjs engine/context-builder.test.mjs engine/interest-engine.test.mjs engine/proactive-engine.test.mjs engine/scheduler.test.mjs runtime.test.mjs runtime-interest.test.mjs tools/audit-release.test.mjs evaluation/runner.test.mjs",
     "example": "node example/memory-cycle.mjs",
     "example:extensions": "node example/complete-cycle.mjs",
+    "evaluate": "node evaluation/runner.mjs",
     "verify": "node tools/verify-public.mjs",
     "audit": "node tools/audit-release.mjs"
   },
-  "files": ["*.md", "LICENSE", "memory-runtime.mjs", "memory-runtime.test.mjs", "runtime.mjs", "runtime.test.mjs", "runtime-interest.test.mjs", "engine/", "reference/", "templates/", "config/", "example/", "tools/", "skills/", "extras/personal-reading/README.md", "extras/personal-reading/LICENSE", "!extras/personal-reading/templates/**", "!extras/personal-reading/package.json", "!extras/personal-reading/repository-extension.json"],
+  "files": ["*.md", "LICENSE", "memory-runtime.mjs", "memory-runtime.test.mjs", "runtime.mjs", "runtime.test.mjs", "runtime-interest.test.mjs", "engine/", "reference/", "templates/", "config/", "example/", "evaluation/", "tools/", "skills/", "extras/personal-reading/README.md", "extras/personal-reading/LICENSE", "!extras/personal-reading/templates/**", "!extras/personal-reading/package.json", "!extras/personal-reading/repository-extension.json"],
   "license": "MIT"
 }

@@ -20,8 +20,8 @@ export function syntheticMemoryTask({ task, data }) {
     sourceRefs: [event.id], epistemicStatus: event.role === 'user' ? 'reported' : 'subjective',
     candidateIds: data.candidates.filter(item => item.sourceRefs.includes(event.id)).map(item => item.id) }));
   if (task === 'integrate') {
-    const newer = data.memories.find(item => item.id === memoryId(CORRECTION_EVENT));
-    const older = data.memories.find(item => item.id === memoryId(FIRST_EVENTS[0]));
+    const newer = data.memories.find(item => item.sourceRefs.includes(CORRECTION_EVENT.id));
+    const older = data.memories.find(item => item.sourceRefs.includes(FIRST_EVENTS[0].id));
     return { links: newer && older && data.newMemoryIds.includes(newer.id) ? [{ id: 'synthetic-label-correction',
       fromId: newer.id, toId: older.id, kind: 'corrects', note: '合成演示：用户明确订正了先前报告的标签颜色；保留旧原话及当时经历。',
       sourceRefs: [...new Set([...newer.sourceRefs, ...older.sourceRefs])] }] : [] };

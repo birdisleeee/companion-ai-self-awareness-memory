@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { check } from './memory-store.mjs';
+import { check, digest, identifier } from './memory-store.mjs';
 import { assertSeparateDataDirectory } from './runtime-directory.mjs';
 
 const packageDirectory = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -24,6 +24,15 @@ export function createMemoryHost({ directory, runTask }) {
     // fences and arbitrary text are rejected rather than executed or repaired.
     const result = typeof response === 'string' ? JSON.parse(response) : response;
     check(task === 'integrate' ? result && !Array.isArray(result) && Array.isArray(result.links) : Array.isArray(result), 'INVALID_MEMORY_TASK_RESULT');
+    if (task === 'archive') {
+      // The model names drafts within this frozen batch. Trusted code owns the
+      // final version identity: topic names cannot collide across batches.
+      check(identifier(data.batchId), 'INVALID_ARCHIVE_BATCH_ID');
+      return result.map(item => {
+        check(identifier(item?.id), 'INVALID_ARCHIVE_DRAFT_ID');
+        return { ...item, id: `memory-${digest({ batchId: data.batchId, draftId: item.id }).slice(0, 32)}` };
+      });
+    }
     return result;
   }]));
 }

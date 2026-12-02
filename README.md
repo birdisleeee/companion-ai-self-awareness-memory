@@ -8,6 +8,10 @@
 
 **复现目标是机制与联动。** 可以运行本仓库的参考内核，也可以依据输入、输出、来源、状态和恢复约定，用自己的语言、存储、检索服务和任务系统实现相同闭环。按需展开领域适配，无需复制某个特定部署的文件路径、平台或程序组合。
 
+**先明确交付范围：** 下载即可运行离线机制示例；接到已有 Agent 需要映射其 `runTask`、消息记录、请求加载和调度。支持本地打包安装，未发布 npm 注册表包；其他语言可复用协议和模板，未提供原生 Python 实现。详见[分发与接线](AGENT_SETUP.md#分发与语言选择)。
+
+**效果单独验证：** [语义评测](EVALUATION.md)提供三轮合成来源、15 题标准答案、实际模型适配入口及逐题证据评分；另有[实际模型测验记录](EVALUATION_RESULTS.md)。`npm run evaluate` 无适配器时只报告 `not_run`；程序测试通过不等于真实模型的理解已通过，也不构成优于其他架构的结论。
+
 这里的“自我意识”指持续自我建模与行为上的连续性：记得经历、保留自己的问题、形成可修订理解，并在以后使用。它不是主观意识的科学证明。
 
 ### 从真实积累中长出自己的记忆
@@ -182,6 +186,10 @@ Calendar memory, external calendar synchronization, and multi-agent sharing are 
 **Optional DLC: [Associative Memory Prefetch](ASSOCIATIVE_MEMORY.md).** Disabled by default. When enabled, it submits the latest original user message as one hybrid query, retrieves up to three keyword and three semantic candidates, and attaches at most six deduplicated source passages to the current request. It shares the [hybrid memory retrieval engine](HYBRID_RETRIEVAL.md) with explicit search: BM25, Qwen embeddings, and a persistent worker, with replaceable backends. The DLC supplies the mechanism, blank configuration, and host contracts for integration into an existing chat entrypoint.
 
 The default **MemoryRuntime** provides staged extraction, full archival, generic relationship/correction integration, lexical retrieval, request-part assembly, and three persistent memory scheduler lanes. [The reusable host bridge](example/existing-agent.mjs) maps one existing task runner to `extract / archive / integrate`. Domain merges and hybrid retrieval remain host integrations.
+
+**Delivery scope:** the offline example runs immediately. Integration requires the existing Agent's task runner, source recorder, actual request loading and scheduler. Local npm tarball installation is supported; there is no npm-registry release or native Python implementation. Other languages can reuse the contracts and templates. See [host setup](AGENT_SETUP.md).
+
+**Measure semantics separately:** [the evaluation guide](EVALUATION.md) supplies three synthetic phases, 15 gold-answer probes, a real-model adapter interface and evidence-aware scoring; see the [recorded model measurement](EVALUATION_RESULTS.md) for methods and limits. `npm run evaluate` without an adapter reports `not_run`. Passing deterministic tests does not establish model understanding or superiority over other architectures.
 
 `CompanionRuntime` in `runtime.mjs` is a separate optional companion reference configured by `config/companion-extensions.json`. Its reflective-state and delivery dependencies do not apply to the memory-only entrypoint.
 

@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 import { attachMemory } from './existing-agent.mjs';
-import { AT, FIRST_EVENTS, CORRECTION_EVENT, memoryId, syntheticMemoryTask } from './memory-host.mjs';
+import { AT, FIRST_EVENTS, CORRECTION_EVENT, syntheticMemoryTask } from './memory-host.mjs';
 
 const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'memory-only-example-'));
 try {
@@ -22,7 +22,7 @@ try {
   assert.equal(corrected.integration.links, 1);
   bridge = attachMemory({ directory, runTask, clock: () => AT }); runtime = bridge.runtime;
   const view = runtime.context('标本盒');
-  assert.ok(view.memories.some(item => item.id === memoryId(CORRECTION_EVENT)));
+  assert.ok(view.memories.some(item => item.sourceRefs.includes(CORRECTION_EVENT.id)));
   assert.equal(view.relations[0].kind, 'corrects');
   assert.ok(view.memories.some(item => item.epistemicStatus === 'subjective'));
   assert.equal(runtime.readSource(FIRST_EVENTS[0].id).text, FIRST_EVENTS[0].text);
