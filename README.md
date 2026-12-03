@@ -4,7 +4,11 @@
 
 **让陪伴型 AI 不只记得过去，也能延续自己的关注、修订理解，并在以后的真实交流中再次使用。**
 
-这是面向**已有 AI / Agent 系统**的架构分享与可运行参考工程。它把稳定身份、长期记忆与知识库、记忆形成、归档后知识整合、检索与实际加载、MIND 读取指南连接起来；采用者保留自己的聊天入口、推理能力与消息通道。独立 Agent 从**[配置与接线说明](AGENT_SETUP.md)**开始；默认入口是 **`MemoryRuntime`（`memory-runtime.mjs`）**，不需要消息通道或此前对话背景。
+> **这是陪伴型 Agent 的一块长期记忆拼图，不是一整套开箱即用的 Agent 架构。**
+>
+> 适合想自己设计、搭建 Agent 的人，也适合给已有 Agent 增加记忆能力。你可以借鉴机制、按自己的方式实现，或复用参考代码；完整 Agent 的交互入口、模型调用、工具执行、产品界面与部署，由你自行选择和组合。
+
+本仓库分享的是**可独立采用的长期记忆架构与可运行参考工程**。它把稳定身份背景、长期记忆与知识库、记忆形成、归档后知识整合、检索与实际加载、MIND 读取指南连接起来；采用者自行搭建或沿用自己的 Agent 系统。想自己实现这块记忆能力，可先读[架构导读](GUIDE.md)；准备接入参考代码的开发者或独立 Agent，从**[配置与接线说明](AGENT_SETUP.md)**开始。默认入口是 **`MemoryRuntime`（`memory-runtime.mjs`）**，基础记忆运行器不需要消息通道或此前对话背景。
 
 **复现目标是机制与联动。** 可以运行本仓库的参考内核，也可以依据输入、输出、来源、状态和恢复约定，用自己的语言、存储、检索服务和任务系统实现相同闭环。按需展开领域适配，无需复制某个特定部署的文件路径、平台或程序组合。
 
@@ -22,7 +26,7 @@
 
 开源的是让这种积累能够持续的机制、空模板与参考工程。每个采用者保留自己的真实内容，沿自己的相处与活动形成不同的记忆；不需要领取一份写好过去与感情的角色档案。
 
-### 完整闭环
+### 长期记忆的完整闭环
 
 ```text
 真实相处 → 原始记录 → 候选提取 → 持久化暂存
@@ -76,7 +80,7 @@
 
 工程协议另行展开[消息编号与原文追溯](SOURCE_PROVENANCE.md)、[事实与证据判断](FACT_ASSESSMENT.md)、[归档后知识整合](POST_ARCHIVAL_INTEGRATION.md)。每份协议区分现有代码和宿主扩展；逐句引文、领域订正和下游整合不会因阅读文档自动成为运行器功能。
 
-### 复现机制与嵌入已有系统
+### 自行实现或接入记忆模块
 
 需要 **Node.js 20 或以上**，无第三方运行依赖。在工程目录执行：
 
@@ -104,7 +108,7 @@ npm run verify
 
 | 想了解什么 | 文档 |
 | --- | --- |
-| 分清整体架构、可运行内核和宿主适配 | **[阅读图与实现范围](IMPLEMENTATION_MAP.md)** |
+| 分清记忆架构、可运行内核和宿主适配 | **[阅读图与实现范围](IMPLEMENTATION_MAP.md)** |
 | 先用通俗解释看懂全部机制 | **[架构导读](GUIDE.md)** |
 | 看总图、接口分层与组件职责 | [架构](ARCHITECTURE.md)、[组件索引](COMPONENTS.md) |
 | 看库本身的目录、资料单元和关系 | **[长期记忆与知识库](MEMORY_REPOSITORY.md)** |
@@ -132,7 +136,11 @@ npm run verify
 
 **Help a companion AI remember its experiences, sustain its own concerns, revise its understanding, and use those memories in later interactions.**
 
-This is an architecture guide and runnable reference implementation for **an existing AI or agent system**. It connects stable identity, a long-term repository, memory formation, post-archival integration, retrieval and request assembly, and MIND reading rules. Keep your existing conversation interface, inference capabilities, and messaging channels. Independent agents should start with [AGENT_SETUP](AGENT_SETUP.md). The default entrypoint is **MemoryRuntime in memory-runtime.mjs**; no messaging transport or prior conversation context is required.
+> **This is one piece of a companion agent: a reusable long-term memory architecture, not an entire agent framework that runs out of the box.**
+>
+> It is for people designing and building their own agent, as well as those adding memory to an existing one. Adopt the mechanisms, implement them your way, or reuse the reference code. Choose and assemble the complete agent's interaction interface, model calls, tool execution, product UI, and deployment yourself.
+
+This repository shares **a memory architecture and runnable reference implementation that you can adopt independently**. It connects stable identity background, a long-term repository, memory formation, post-archival integration, retrieval and request assembly, and MIND reading rules. Use it within an agent system you build yourself or already have. For your own implementation, start with the [architecture walkthrough](GUIDE.md); developers or independent agents embedding the reference code should start with [AGENT_SETUP](AGENT_SETUP.md). The default entrypoint is **MemoryRuntime in memory-runtime.mjs**; the memory-only runtime needs no messaging transport or prior conversation context.
 
 **Reproduce the mechanisms and their connections.** Run the reference core, or implement the same loop in your own language, storage, retrieval service, and scheduler using the input, output, provenance, state, and recovery contracts. Add domain adapters as needed; adopting the architecture does not require copying a particular deployment's paths, platforms, or program stack.
 
@@ -146,7 +154,7 @@ The project ships no invented shared past. Memory formation follows source recor
 
 What is shared here is the mechanism, blank templates, and reference implementation. Adopters keep their own private content and build different histories through their own interactions and activities, rather than importing a character profile with a prewritten past or relationship.
 
-### The complete loop
+### The complete memory loop
 
 ```text
 Real interaction → source records → candidate extraction → staging
@@ -204,7 +212,7 @@ Two storage approaches are explicitly distinguished:
 
 Detailed contracts cover [message identity and source tracing](SOURCE_PROVENANCE.md), [evidence-based claim assessment](FACT_ASSESSMENT.md), and [post-archival knowledge integration](POST_ARCHIVAL_INTEGRATION.md). The core implements generic integration links and correction notes. Exact quotation spans, specialized domain merges, and external file updates require explicit host adapters.
 
-### Reproduce the mechanisms and embed them
+### Build your own implementation or embed the memory module
 
 Use **Node.js 20 or later**. There are no third-party runtime dependencies. From the project directory, run:
 
@@ -235,8 +243,8 @@ The detailed guides below are in Chinese; this README provides the English overv
 | Topic | Guide |
 | --- | --- |
 | Related architectures: Mem0, Letta / MemGPT, Graphiti, Cognee, and research | [Architectural references and related work](REFERENCES.md) |
-| Separate the full architecture, runnable core, and host adapters | [Architecture and implementation map](IMPLEMENTATION_MAP.md) |
-| Accessible explanation of the full system | **[Architecture walkthrough](GUIDE.md)** |
+| Separate the memory architecture, runnable core, and host adapters | [Architecture and implementation map](IMPLEMENTATION_MAP.md) |
+| Accessible explanation of the memory mechanisms | **[Architecture walkthrough](GUIDE.md)** |
 | Overall architecture, interfaces, and components | [Architecture](ARCHITECTURE.md), [components](COMPONENTS.md) |
 | Repository layout, record units, and relations | **[Memory and knowledge repository](MEMORY_REPOSITORY.md)** |
 | Extraction, staging, replay, and archival | [Memory pipeline](MEMORY_PIPELINE.md) |
