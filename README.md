@@ -10,6 +10,10 @@
 
 本仓库分享的是**可独立采用的长期记忆架构与可运行参考工程**。它把稳定身份背景、长期记忆与知识库、记忆形成、归档后知识整合、检索与实际加载、MIND 读取指南连接起来；采用者自行搭建或沿用自己的 Agent 系统。想自己实现这块记忆能力，可先读[架构导读](GUIDE.md)；准备接入参考代码的开发者或独立 Agent，从**[配置与接线说明](AGENT_SETUP.md)**开始。默认入口是 **`MemoryRuntime`（`memory-runtime.mjs`）**，基础记忆运行器不需要消息通道或此前对话背景。
 
+**架构来源：** 这套记忆方案最初在基于 [Hermes Agent](https://github.com/NousResearch/hermes-agent) 的陪伴型 Agent 系统中设计和实践。公开版从这项实践中提炼机制、空模板与独立参考工程；它是在 Hermes Agent 上搭建的记忆方案，不是以 Hermes Agent 官方内置功能的名义发布。
+
+**不在 Hermes Agent 上也能采用。** 本仓库的 Node.js 参考内核不依赖 Hermes 运行库。其他宿主接好双方原始消息的编号、角色与时间、结构化任务判断、记忆的实际上下文加载和持久调度，就可以按同一协议接入记忆闭环。Node.js 宿主可嵌入参考内核；其他语言可按协议实现，或自行桥接 Node 内核。跨框架复用需要适配这些接口，不表示所有框架都已有即插即用的适配器。
+
 **复现目标是机制与联动。** 可以运行本仓库的参考内核，也可以依据输入、输出、来源、状态和恢复约定，用自己的语言、存储、检索服务和任务系统实现相同闭环。按需展开领域适配，无需复制某个特定部署的文件路径、平台或程序组合。
 
 **先明确交付范围：** 下载即可运行离线机制示例；接到已有 Agent 需要映射其 `runTask`、消息记录、请求加载和调度。支持本地打包安装，未发布 npm 注册表包；其他语言可复用协议和模板，未提供原生 Python 实现。详见[分发与接线](AGENT_SETUP.md#分发与语言选择)。
@@ -141,6 +145,10 @@ npm run verify
 > It is for people designing and building their own agent, as well as those adding memory to an existing one. Adopt the mechanisms, implement them your way, or reuse the reference code. Choose and assemble the complete agent's interaction interface, model calls, tool execution, product UI, and deployment yourself.
 
 This repository shares **a memory architecture and runnable reference implementation that you can adopt independently**. It connects stable identity background, a long-term repository, memory formation, post-archival integration, retrieval and request assembly, and MIND reading rules. Use it within an agent system you build yourself or already have. For your own implementation, start with the [architecture walkthrough](GUIDE.md); developers or independent agents embedding the reference code should start with [AGENT_SETUP](AGENT_SETUP.md). The default entrypoint is **MemoryRuntime in memory-runtime.mjs**; the memory-only runtime needs no messaging transport or prior conversation context.
+
+**Origin:** this memory architecture was originally designed and used in a companion agent system built on [Hermes Agent](https://github.com/NousResearch/hermes-agent). The public project extracts reusable mechanisms, blank templates, and an independent reference implementation from that work. It shares a design built on Hermes Agent, rather than presenting it as an official built-in Hermes feature.
+
+**Hermes Agent is not required.** The Node.js reference core has no Hermes runtime dependency. Other hosts can implement the same contracts for original messages with stable IDs, roles and timestamps, structured task judgments, actual memory loading into requests, and durable scheduling. A Node.js host can embed the core; other languages can implement the contracts or provide their own bridge to Node. Portability requires these integration points to be adapted; it does not mean every framework already has a ready-made adapter.
 
 **Reproduce the mechanisms and their connections.** Run the reference core, or implement the same loop in your own language, storage, retrieval service, and scheduler using the input, output, provenance, state, and recovery contracts. Add domain adapters as needed; adopting the architecture does not require copying a particular deployment's paths, platforms, or program stack.
 
