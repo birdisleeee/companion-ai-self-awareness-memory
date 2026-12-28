@@ -1,6 +1,10 @@
 # Companion Memory：Hermes 插件
 
+[中文](#中文) · [English](#english)
+
 ## 中文
+
+**[Windows 分步安装](#windows-powershell)** · [延迟工具调用](#延迟工具调用) · [出错时按状态处理](#出错时按状态处理)
 
 这是一个供已有 Hermes Agent 使用的记忆组件。ZIP 自带 Node 内核、空白模板和四阶段接线，整理时沿用宿主的模型与凭据，可能产生费用。每个私人 profile 拥有独立的库。**同一 profile 中的普通会话跨窗口、跨入口共用记忆。** 多个使用者请分开 profile。
 
@@ -16,7 +20,7 @@ python -B companion-memory/manage.py preflight
 ```
 
 3. 预检通过后，将整个 `companion-memory` 文件夹放入目标 profile 的 `plugins/`，确认存在 `plugins/companion-memory/plugin.yaml` 和 `core/`。选中同一 profile 执行 `hermes plugins enable companion-memory`，按照宿主提示重载。
-4. 新会话输入 `/companion-memory doctor`。检查 `registered` 里有 3 个工具、2 个钩子和 1 个命令。若为 null，宿主没有提供可核验的注册表。命令不存在时检查 profile、预检和加载日志。若能看到命令却不能使用工具，检查当前会话实际暴露的 `companion_memory` 工具集与权限。部分会话会经 `tool_search` 延迟展示工具，可以先按工具名查找，再测试调用。
+4. 新会话输入 `/companion-memory doctor`。检查 `registered` 里有 3 个工具、2 个钩子和 1 个命令。若为 null，宿主没有提供可核验的注册表。命令不存在时检查 profile、预检和加载日志。若能看到命令却不能使用工具，检查当前会话实际暴露的 `companion_memory` 工具集与权限。部分会话会延迟展示工具，见[完整调用示例](#延迟工具调用)。
 5. 用一段可丢弃的虚构对话做试验，输入 `/companion-memory maintain`，再看 `/companion-memory status`。选**已实际保存**的一条经历，重启或换窗后用 `companion_memory_browse` 展开，再用 `companion_memory_source` 按 `sourceRefs` 核实原话。无适合的材料时，Agent 可以不写经历或档案。
 
 | 在 `progress` 里看什么 | 能确认什么 |
@@ -28,7 +32,115 @@ python -B companion-memory/manage.py preflight
 
 **启用时提示下载失败。** Hermes 的包管理器首次启用可能还要下载托管 Python 和依赖。预检只检查当前解释器、接口和包内文件。若启用命令失败，先确认宿主安装完整、当前 profile 正确、依赖源可达，或请管理员预先准备运行环境，再重试启用。不要把 enabled 当作加载证明，也不要为排错关闭依赖检查。离线运行 `manage.py doctor` 前，先让宿主在该 profile 成功加载插件并执行一次状态命令。
 
-升级前请停用旧插件并备份私有数据。替换代码目录后在原 profile 重新启用。保留尚待核对的回执，遇到卡住的批次按下文处理。未经来源映射的旧库不会被自动导入。
+升级前请停用旧插件并备份私有数据。只替换 `plugins/companion-memory/` 代码目录，保留 profile 下独立的 `companion-memory/` 数据目录，在原 profile 重新启用。保留尚待核对的回执，遇到卡住的批次按下文处理。未经来源映射的旧库不会被自动导入。
+
+### Windows PowerShell
+
+先准备 [Node.js](https://nodejs.org/en/download) 20 或以上版本。**已有 Hermes 选 A，首次安装选 B**，然后从第 2 步继续。在同一个 PowerShell 窗口按块执行，遇到错误先停下来检查。示例使用专属的私人 profile。
+
+#### 1A. 已有 Hermes
+
+在平时启动 Hermes 的环境中运行。下面的自动定位适用于 `hermes.exe` 与 `python.exe` 同在一个虚拟环境的 `Scripts` 目录的安装方式。
+
+```powershell
+Get-Command hermes -All | Select-Object CommandType, Source
+Get-Command python -All -ErrorAction SilentlyContinue | Select-Object CommandType, Source
+$Hermes = (Get-Command hermes.exe -ErrorAction Stop).Source
+$Python = Join-Path (Split-Path -Parent $Hermes) 'python.exe'
+```
+
+如果有多个结果，或者平时通过启动脚本打开 Hermes，请按实际安装位置指定 `$Hermes` 和 `$Python`。例如，在宿主源码目录里使用 `.venv` 时，可以直接取第 1B 步中的两条 `Resolve-Path` 赋值语句。已有环境无需重装。
+
+#### 1B. 首次安装 Hermes
+
+这是一条在 Windows 上验证过的源码安装路径。先安装 [uv](https://docs.astral.sh/uv/getting-started/installation/)，下载 [Hermes 官方 v1.1.2 源码 ZIP](https://github.com/NousResearch/hermes-agent/archive/refs/tags/v1.1.2.zip)，解压到短路径。进入含 `pyproject.toml` 的新目录，确认没有要保留的 `.venv`，再创建[独立 Python 环境](https://docs.astral.sh/uv/pip/environments/)。
+
+```powershell
+uv venv --python 3.14 .venv
+if ($LASTEXITCODE -ne 0) { throw 'Could not create the Hermes environment.' }
+$Python = (Resolve-Path .\.venv\Scripts\python.exe).Path
+uv pip install --python $Python -e .
+if ($LASTEXITCODE -ne 0) { throw 'Hermes installation failed.' }
+$Hermes = (Resolve-Path .\.venv\Scripts\hermes.exe).Path
+& $Hermes setup
+```
+
+按 Hermes 向导完成模型配置。插件沿用宿主凭据，密钥不要写进插件文件。这里采用可编辑安装，请保留解压的源码目录。官方 Git 标签 `v1.1.2` 的包元数据可能显示 `1.0.6`，请以接口预检和实际注册为准。
+
+#### 2. 确认解释器和目标 profile
+
+`$ProfileArgs = @()` 使用当前 profile。要指定其他已有 [profile](https://hermes-agent.nousresearch.com/docs/user-guide/profiles/)，把该行换成 `$ProfileArgs = @('-p', 'demo')`，将 `demo` 替换为列表中的名称。后面的命令沿用这个选择。
+
+```powershell
+node --version
+& $Python -B -c "import sys, hermes_cli; print(sys.executable); print(hermes_cli.__file__)"
+if ($LASTEXITCODE -ne 0) { throw 'Check your Hermes interpreter.' }
+& $Hermes profile list
+$ProfileArgs = @()
+$ConfigPath = & $Hermes @ProfileArgs config path
+if ($LASTEXITCODE -ne 0 -or @($ConfigPath).Count -ne 1) { throw 'Check the profile path.' }
+$ProfileDir = Split-Path -Parent $ConfigPath
+$ConfigPath
+```
+
+核对输出的 Python、Hermes 模块和 `config.yaml` 路径。插件将写入该配置文件旁的 `plugins\companion-memory`，运行数据则保存在旁边独立的 `companion-memory` 目录。若路径不符，先修正解释器或 profile。
+
+如果看到 `install out of sync`，先核对 Hermes 提示的依赖和版本，尤其是当前窗口的 `node --version`。这条提示来自宿主环境检查。用第 3 步的预检判断插件兼容性，用第 4 步的 `doctor` 核对实际注册。
+
+#### 3. 校验安装包并预检
+
+从 [v0.3.1 发布页](https://github.com/birdisleeee/companion-ai-self-awareness-memory/releases/tag/v0.3.1) 下载 `companion-memory-v0.3.1.zip` 和 `companion-memory-v0.3.1.zip.sha256`。用 `Set-Location` 切换到这两个文件所在的目录。GitHub 自动生成的 Source code 压缩包用于阅读和构建源码。
+
+```powershell
+$Zip = (Resolve-Path .\companion-memory-v0.3.1.zip).Path
+$Expected = ((Get-Content -LiteralPath "$Zip.sha256" -Raw).Trim() -split '\s+')[0]
+if ((Get-FileHash -LiteralPath $Zip -Algorithm SHA256).Hash -ne $Expected) {
+    throw 'Checksum mismatch. Download both files again.'
+}
+$Stage = Join-Path $env:TEMP ([guid]::NewGuid().ToString())
+Expand-Archive -LiteralPath $Zip -DestinationPath $Stage -ErrorAction Stop
+$Plugin = Join-Path $Stage 'companion-memory'
+& $Python -B (Join-Path $Plugin 'manage.py') preflight
+if ($LASTEXITCODE -ne 0) { throw 'Preflight failed. Check missing interfaces.' }
+```
+
+继续前确认输出包含 `compatible: true`、`files: verified` 和空的 `missing` 列表。预检失败时，先查第 2 步的 Python 路径、缺少的接口和 Node 版本。文件校验失败时重新下载配套文件。
+
+#### 4. 首装、启用和验收
+
+```powershell
+$Plugins = Join-Path $ProfileDir 'plugins'
+$Target = Join-Path $Plugins 'companion-memory'
+if (Test-Path -LiteralPath $Target) { throw 'Already installed. Follow the upgrade instructions.' }
+New-Item -ItemType Directory -Path $Plugins -Force -ErrorAction Stop | Out-Null
+Copy-Item -LiteralPath $Plugin -Destination $Target -Recurse -ErrorAction Stop
+& $Hermes @ProfileArgs plugins enable companion-memory
+if ($LASTEXITCODE -ne 0) { throw 'Activation failed. Check the Hermes install log.' }
+& $Hermes @ProfileArgs chat
+```
+
+**首次联网启用在一次 Windows 测试中约用 4 分钟**，其中包含两轮依赖准备，实际耗时取决于网络和缓存。等待命令结束，按宿主提示重载。下载失败时检查网络和依赖源，保留已复制的目录，排除故障后从启用命令重试。
+
+新会话输入 `/companion-memory doctor`。确认注册无误后，聊一段虚构的小故事，再执行 `/companion-memory maintain` 和 `/companion-memory status`。检查上表中的计数。原文已经采集、经历尚未形成是两种不同状态。若已保存经历，换一个会话按下面的步骤核对。
+
+### 延迟工具调用
+
+在聊天里可以直接说「请打开最近一篇经历，按来源逐条核对双方原话」。以下供 Agent 和接入者调试。每行是一项工具名和一次调用要传的 JSON 参数，按顺序等结果，不要当作斜杠命令粘贴到聊天框。
+
+如果会话直接列出三个插件工具，直接把下面各项中的 `arguments` 对象传给对应工具即可。只看到延迟工具入口时，按下表调用。两种入口都看不到时，检查当前 profile、`companion_memory` 工具集和会话权限。
+
+| 步骤 | 工具 | JSON 参数 |
+| --- | --- | --- |
+| 1. 发现工具 | `tool_search` | `{"queries":["companion_memory_browse","companion_memory_source","companion_memory_search"]}` |
+| 2. 核对已发现工具的参数 | `tool_describe` | `{"names":["companion_memory_browse","companion_memory_source","companion_memory_search"]}` |
+| 3. 列出一篇已保存经历 | `tool_call` | `{"calls":[{"name":"companion_memory_browse","arguments":{"collection":"moments","limit":1}}]}` |
+| 4. 展开所选经历 | `tool_call` | `{"calls":[{"name":"companion_memory_browse","arguments":{"collection":"moments","id":"MEMORY_ID"}}]}` |
+| 5. 读取一条原始消息 | `tool_call` | `{"calls":[{"name":"companion_memory_source","arguments":{"source_id":"SOURCE_ID"}}]}` |
+| 6. 用虚构关键词搜索 | `tool_call` | `{"calls":[{"name":"companion_memory_search","arguments":{"query":"纸风筝"}}]}` |
+
+工具名以发现结果为准。用列表返回的 `items[0].id` 替换 `MEMORY_ID`。再取详情中 `record.sourceRefs` 的每个编号，逐个替换 `SOURCE_ID`，核对返回的 `role` 和 `text`。只引用实际查到的发言。若列表为空，先查看 `status`，确认测试对话经过整理并保存了经历。不要编造编号。
+
+**注意参数名。** `tool_search` 接收 `queries` 数组，`tool_describe` 接收 `names` 数组，`tool_call` 接收 `calls` 数组。插件的 `companion_memory_search` 才用单个 `query` 字符串。无命中返回 `{"memories":[]}`。
 
 ### 从源码构建（可选）
 
@@ -144,15 +256,150 @@ python -B /path/to/plugin/manage.py --profile-home /path/to/profile reconcile --
 
 ## English
 
-Use the matching `companion-memory-v0.3.1.zip` and its SHA-256 checksum. See [releases](https://github.com/birdisleeee/companion-ai-self-awareness-memory/releases) for published builds. Extract into a temporary directory. Run `python -B companion-memory/manage.py preflight` with the Python interpreter used by Hermes. Use Node.js 20+ and the Python version required by your Hermes checkout. Reference [official commit](https://github.com/NousResearch/hermes-agent/tree/838e3ff73f2b39372ab6cbc33a026622c78ab468). PyPI `hermes-agent==0.19.0` lacks required APIs.
+**[Windows PowerShell walkthrough](#windows-quick-start)** · [Deferred tool calls](#deferred-tool-calls) · [Operator recovery](#operator-recovery)
 
-Copy the folder into your private profile's `plugins/`. Confirm `plugins/companion-memory/plugin.yaml` exists. Run `hermes plugins enable companion-memory` in that profile and reload. Inspect `/companion-memory doctor` in a fresh session for three tools, two hooks and a command. Initial activation can require the official package manager to download a managed Python and dependencies. In an offline setup, have the host environment provisioned before enabling. A passed preflight cannot confirm activation. Check tool exposure on the actual request. Some sessions discover tools through `tool_search`. Online and offline doctor reports include `sourceHistory` with the last error and recovery times per hook. A later success clears that active error without backfilling missed text. Use separate profiles for different users. The existing model may incur charges. Use a disposable conversation, run `/companion-memory maintain`, check `progress` for active sources, memories, experiences and profile version, then reopen a saved record and verify its original source after restart. `lastContextPrepared` shows preparation. Inspect the host request for actual inclusion.
+This plugin adds memory to an existing Hermes agent. The ZIP includes the Node.js runtime code, blank templates and all four task adapters. Maintenance uses your existing host model and may incur charges. **Sessions in the same profile share memory across windows and channels.** Use a separate private profile for each person.
 
-**Operator recovery.** In the plugin folder run `python -B manage.py --profile-home PROFILE doctor`. Offline automatic maintenance reports the last loaded setting and worker activity is unknown. When `needs_review` includes a ticket, check the stage and error first. Use `python -B manage.py --profile-home PROFILE retry-invalid --ticket TICKET --confirm` to authorize a single fresh judgment. Run maintenance and check the backlog again. Old receipts survive. For `outcome_unknown` check the original task with the provider first. Use `reconcile --receipt-file FILE` only with verified taskId, status, receipt and the original output if completed.
+### Installation and first checks
 
-**Privacy and retrieval.** `capture-off` stops future recording and optional embeddings. Existing recall and maintenance continue. `pause` stops future maintenance. Use `capture-on` or `resume` independently. Operator command `python -B manage.py --profile-home PROFILE revoke --source-id ID --confirm` withdraws an active source and dependent records from future readback. Private audit history, host logs and backups can remain. Search returns matches only. Default BM25 covers all active memories. Setting `embedding_model` opts into sending the query and up to 128 recent memory excerpts to a trusted loopback embeddings endpoint on `embedding_port` (default 11434). It uses cosine ranking, a configurable `embedding_min_score` and reciprocal rank fusion. Unavailable embeddings fall back to BM25.
+Use Node.js 20+ and the Python version required by your Hermes checkout. The interface baseline is this [official commit](https://github.com/NousResearch/hermes-agent/tree/838e3ff73f2b39372ab6cbc33a026622c78ab468). Another source option is [Git tag v1.1.2](https://github.com/NousResearch/hermes-agent/tree/v1.1.2). The PyPI package `hermes-agent==0.19.0` lacks required APIs even if the plugin appears enabled.
+
+1. Get `companion-memory-v0.3.1.zip` and its matching `.sha256` file from [Releases](https://github.com/birdisleeee/companion-ai-self-awareness-memory/releases). Check the digest with `sha256sum -c companion-memory-v0.3.1.zip.sha256` or compare the PowerShell `Get-FileHash` result with the checksum file. Extract into a temporary directory.
+2. From the extraction directory run `python -B companion-memory/manage.py preflight` with **the Python interpreter used by Hermes**. If `compatible` is false, inspect `missing`. Check the interpreter if the whole Hermes module is missing. Check the checkout if only some APIs are missing.
+3. Copy the entire `companion-memory` folder into the target profile’s `plugins/`. Check for `plugins/companion-memory/plugin.yaml` and `core/`. Run `hermes plugins enable companion-memory` in that same profile and reload as directed.
+4. In a new session run `/companion-memory doctor`. Look for three tools, two hooks and one command in `registered`. A null value means the host did not expose a verifiable registry. If the command is missing, check the profile, preflight and load logs. If tools are missing, check session permissions and [deferred tool discovery](#deferred-tool-calls).
+5. Try a disposable fictional conversation. Run `/companion-memory maintain` and then `/companion-memory status`. The agent may skip material. Once an experience is saved, open it in another session with `companion_memory_browse`, then check the original messages with `companion_memory_source` using its `sourceRefs`.
+
+| Field in `progress` | What it tells you |
+| --- | --- |
+| `sources`, `pendingSources` | Active original messages and messages awaiting handoff |
+| `savedMemories`, `experiences`, `selfRecords` | Saved memories, experiences and self records. The last two may overlap. Check `core.counts.pendingCandidates` for drafts |
+| `profileVersion` | Current self-profile version. Browse the profile collection to inspect its claims |
+| `lastContextPrepared` | The last time nonempty context was prepared. Check the actual host request for `companion_memory_data` to confirm inclusion |
+
+**If activation fails**, the host package manager may still need to download a managed Python and dependencies after preflight. Check the installation, profile and package sources. For offline use, have the environment provisioned before enabling. Keep dependency checks on. Load the plugin and run a status command in the target profile before using the offline doctor. Both doctor reports include `sourceHistory` with the last error and recovery times per hook. A later success clears the active error without backfilling missed text.
+
+**To upgrade**, disable the old plugin and back up private data first. Replace only `plugins/companion-memory/` and re-enable in the original profile. Preserve the separate `companion-memory/` data directory and any unresolved receipts. Legacy data needs explicit source mapping.
+
+### Windows quick start
+
+Install [Node.js](https://nodejs.org/en/download) 20 or later. **Choose A for an existing Hermes installation or B for a fresh one.** Then continue at step 2. Run one block at a time in the same PowerShell window. Stop on errors and use a dedicated private profile.
+
+#### 1A. Existing Hermes installation
+
+Open the environment you normally use to start Hermes. This shortcut assumes that `hermes.exe` and `python.exe` share a virtual environment’s `Scripts` directory.
+
+```powershell
+Get-Command hermes -All | Select-Object CommandType, Source
+Get-Command python -All -ErrorAction SilentlyContinue | Select-Object CommandType, Source
+$Hermes = (Get-Command hermes.exe -ErrorAction Stop).Source
+$Python = Join-Path (Split-Path -Parent $Hermes) 'python.exe'
+```
+
+If several launchers appear or you use a wrapper script, set `$Hermes` and `$Python` to the actual executable paths for your installation. For a checkout with a local `.venv`, use just the two `Resolve-Path` assignments in step 1B from the checkout directory. Skip the installation commands.
+
+#### 1B. Fresh Hermes installation
+
+This source installation path was tested on Windows. Install [uv](https://docs.astral.sh/uv/getting-started/installation/), download the [official Hermes v1.1.2 source ZIP](https://github.com/NousResearch/hermes-agent/archive/refs/tags/v1.1.2.zip), and extract it to a short path. Open the new directory containing `pyproject.toml`. Check that there is no existing `.venv` you need to keep before creating an [isolated Python environment](https://docs.astral.sh/uv/pip/environments/).
+
+```powershell
+uv venv --python 3.14 .venv
+if ($LASTEXITCODE -ne 0) { throw 'Could not create the Hermes environment.' }
+$Python = (Resolve-Path .\.venv\Scripts\python.exe).Path
+uv pip install --python $Python -e .
+if ($LASTEXITCODE -ne 0) { throw 'Hermes installation failed.' }
+$Hermes = (Resolve-Path .\.venv\Scripts\hermes.exe).Path
+& $Hermes setup
+```
+
+Configure the model through the Hermes wizard. Keep credentials in Hermes and out of plugin files. Keep the extracted source directory in place for this editable install. The official Git tag `v1.1.2` may report package version `1.0.6`. Check the interfaces and actual registration.
+
+#### 2. Confirm the interpreter and target profile
+
+`$ProfileArgs = @()` selects the current profile. For a different existing [profile](https://hermes-agent.nousresearch.com/docs/user-guide/profiles/), change that line to `$ProfileArgs = @('-p', 'demo')` and replace `demo` with a listed name. Later commands use the same selection.
+
+```powershell
+node --version
+& $Python -B -c "import sys, hermes_cli; print(sys.executable); print(hermes_cli.__file__)"
+if ($LASTEXITCODE -ne 0) { throw 'Check your Hermes interpreter.' }
+& $Hermes profile list
+$ProfileArgs = @()
+$ConfigPath = & $Hermes @ProfileArgs config path
+if ($LASTEXITCODE -ne 0 -or @($ConfigPath).Count -ne 1) { throw 'Check the profile path.' }
+$ProfileDir = Split-Path -Parent $ConfigPath
+$ConfigPath
+```
+
+Check the printed interpreter, Hermes module and `config.yaml` paths. The plugin goes into `plugins\companion-memory` beside that configuration file. Private runtime data lives separately in `companion-memory` beside the same file. If the paths are unexpected, fix the interpreter or profile before copying anything.
+
+If you see `install out of sync`, check the dependencies and versions named by Hermes, especially `node --version` in the current shell. This warning comes from the host environment check. Use preflight in step 3 to check plugin compatibility and `doctor` in step 4 to verify registration.
+
+#### 3. Verify the ZIP and run preflight
+
+Download `companion-memory-v0.3.1.zip` and `companion-memory-v0.3.1.zip.sha256` from the [v0.3.1 release](https://github.com/birdisleeee/companion-ai-self-awareness-memory/releases/tag/v0.3.1). Use `Set-Location` to open the directory containing both files. GitHub’s automatic Source code archives are for reading or building the project.
+
+```powershell
+$Zip = (Resolve-Path .\companion-memory-v0.3.1.zip).Path
+$Expected = ((Get-Content -LiteralPath "$Zip.sha256" -Raw).Trim() -split '\s+')[0]
+if ((Get-FileHash -LiteralPath $Zip -Algorithm SHA256).Hash -ne $Expected) {
+    throw 'Checksum mismatch. Download both files again.'
+}
+$Stage = Join-Path $env:TEMP ([guid]::NewGuid().ToString())
+Expand-Archive -LiteralPath $Zip -DestinationPath $Stage -ErrorAction Stop
+$Plugin = Join-Path $Stage 'companion-memory'
+& $Python -B (Join-Path $Plugin 'manage.py') preflight
+if ($LASTEXITCODE -ne 0) { throw 'Preflight failed. Check missing interfaces.' }
+```
+
+Look for `compatible: true`, `files: verified` and an empty `missing` list. If preflight fails, check the Python path from step 2, missing APIs and Node version. If the checksum fails, download the matching pair again.
+
+#### 4. Install, enable and verify
+
+```powershell
+$Plugins = Join-Path $ProfileDir 'plugins'
+$Target = Join-Path $Plugins 'companion-memory'
+if (Test-Path -LiteralPath $Target) { throw 'Already installed. Follow the upgrade instructions.' }
+New-Item -ItemType Directory -Path $Plugins -Force -ErrorAction Stop | Out-Null
+Copy-Item -LiteralPath $Plugin -Destination $Target -Recurse -ErrorAction Stop
+& $Hermes @ProfileArgs plugins enable companion-memory
+if ($LASTEXITCODE -ne 0) { throw 'Activation failed. Check the Hermes install log.' }
+& $Hermes @ProfileArgs chat
+```
+
+**First online activation took about four minutes in one Windows test**, including two rounds of dependency preparation. Time varies with network speed and caches. Wait for the command to finish and reload as directed. If a download fails, check connectivity and package sources. Keep the copied folder and resume at the enable command.
+
+In a new chat run `/companion-memory doctor`. After checking registration, try a fictional conversation, then run `/companion-memory maintain` and `/companion-memory status`. Compare the source and experience counts. A turn can be captured before it becomes a saved experience. Once one is saved, open another session and verify it as shown below.
+
+### Deferred tool calls
+
+In chat, try “Open the latest saved experience and verify the original messages from both speakers.” The agent handles the calls below. Each line shows a tool name and the JSON arguments for one call. These examples are for adapters and debugging. Do not paste them as slash commands.
+
+If the session already exposes the three plugin tools, call each directly with the inner `arguments` object. Otherwise use the wrappers below when Hermes lists them. If neither path is available, check the active profile, the `companion_memory` toolset and session permissions.
+
+| Step | Tool | JSON arguments |
+| --- | --- | --- |
+| 1. Find the tools | `tool_search` | `{"queries":["companion_memory_browse","companion_memory_source","companion_memory_search"]}` |
+| 2. Inspect the returned names | `tool_describe` | `{"names":["companion_memory_browse","companion_memory_source","companion_memory_search"]}` |
+| 3. List a saved experience | `tool_call` | `{"calls":[{"name":"companion_memory_browse","arguments":{"collection":"moments","limit":1}}]}` |
+| 4. Expand the selected record | `tool_call` | `{"calls":[{"name":"companion_memory_browse","arguments":{"collection":"moments","id":"MEMORY_ID"}}]}` |
+| 5. Read one original message | `tool_call` | `{"calls":[{"name":"companion_memory_source","arguments":{"source_id":"SOURCE_ID"}}]}` |
+| 6. Search by a fictional keyword | `tool_call` | `{"calls":[{"name":"companion_memory_search","arguments":{"query":"paper kite"}}]}` |
+
+Use an exact tool name from discovery. Take `MEMORY_ID` from `items[0].id` in the list result. For each ID in the expanded `record.sourceRefs`, replace `SOURCE_ID` and check the returned `role` and `text`. Only attribute words to the speakers you actually retrieved. If the list is empty, check `status` and run maintenance on a test conversation first. Never invent an ID.
+
+**Watch the parameter names.** `tool_search` expects a `queries` array. `tool_describe` takes `names`, and `tool_call` takes `calls`. The plugin’s `companion_memory_search` takes one `query` string. No match returns `{"memories":[]}`.
+
+### Operator recovery
+
+In the plugin folder run `python -B manage.py --profile-home PROFILE doctor`. Offline automatic maintenance reports the last loaded setting and worker activity is unknown. When `needs_review` includes a ticket, check the stage and error first. Use `python -B manage.py --profile-home PROFILE retry-invalid --ticket TICKET --confirm` to authorize a single fresh judgment. Run maintenance and check the backlog again. Old receipts survive. For `outcome_unknown` check the original task with the provider first. Use `reconcile --receipt-file FILE` only with verified taskId, status, receipt and the original output if completed.
+
+### Privacy and retrieval
+
+`capture-off` stops future recording and optional embeddings. Existing recall and maintenance continue. `pause` stops future maintenance. Use `capture-on` or `resume` independently. Operator command `python -B manage.py --profile-home PROFILE revoke --source-id ID --confirm` withdraws an active source and dependent records from future readback. Private audit history, host logs and backups can remain. Search returns matches only. Default BM25 covers all active memories. Setting `embedding_model` opts into sending the query and up to 128 recent memory excerpts to a trusted loopback embeddings endpoint on `embedding_port` (default 11434). It uses cosine ranking, a configurable `embedding_min_score` and reciprocal rank fusion. Unavailable embeddings fall back to BM25.
 
 A consolidation decision can retain an experience alone, attach `profile_write` for direct publication, or request `profile_review` for bounded comparison. New sessions receive a budgeted brief. Use `companion_memory_browse` to search and page through moments, self records and current profile claims, then expand originals via `companion_memory_source`. The `monthly_review` setting defaults to false. When enabled it selects up to eight new records once per local month after a successful archive slot. A manual profile edit suspends profile publication.
+
+### Building and running the plugin
 
 This **general Hermes plugin** adds memory to an existing agent without replacing the agent or silently changing `memory.provider`. Build a self-contained directory with `node tools/build-hermes-plugin.mjs --output <profile-home>/plugins/companion-memory`, then enable `companion-memory` in that same profile. This uses Hermes directory-plugin discovery; a remote install or catalog listing is not provided. Node.js 20+ and the verified Hermes interfaces are required; older hosts are not implicitly supported.
 

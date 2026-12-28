@@ -1,5 +1,7 @@
 # Long-Term Self-Awareness and Memory Architecture for Companion AI
 
+[中文](#中文) · [English](#english)
+
 ## 中文
 
 给自己搭建的陪伴型 Agent 加一份能延续的记忆。已有的 Agent 负责交谈和判断，这个组件把**原话、经历、自己的感受和后来形成的认识**联系起来。安装时档案为空，之后由 Agent 选择想记住的事。
@@ -10,13 +12,31 @@
 
 | 已有的环境 | 从哪里开始 |
 | --- | --- |
-| 已有可用的 Hermes Agent 和 Node.js 20+ | 解压同版 ZIP，用 Hermes 的 Python 执行 `python -B companion-memory/manage.py preflight`。通过后把整个 `companion-memory` 目录放进目标 profile 的 `plugins/`。在同一 profile 运行 `hermes plugins enable companion-memory`，按宿主提示重载，在新会话输入 `/companion-memory doctor` |
+| 已有可用的 Hermes Agent 和 Node.js 20+ | 按[插件安装手册](integrations/hermes/README.md)校验、预检并启用。Windows 用户可从[快速安装](#windows-快速安装)开始 |
 | 自己开发的 Agent | Node.js 嵌入 [MemoryService](SERVICE_SETUP.md)。Python 等其他语言可用同一服务的私有进程管道，接入已有的主体身份、来源、判断、请求和调度 |
 | 先看原理或让独立 Agent 搭建 | 在源码根目录运行 `npm run example:self`，用合成资料走完保存、订正、进程重启和读回。另见[配置说明书](AGENT_SETUP.md)和[搭建技能](skills/build-agent-memory/SKILL.md) |
 
 Hermes 插件随包提供内核和四类任务的接线，沿用宿主模型与凭据。请使用专属的私人 profile，同一 profile 内的会话会共用长期记忆。不同使用者需要隔离时，分别安装到独立 profile。其他框架需要自己的适配器。项目采用 MIT 许可证，提供记忆这一个组件，聊天界面、模型和消息通道由已有 Agent 提供。
 
-**先核对宿主。** 接口验收以 Hermes 官方源码 `838e3ff` 为基准。PyPI 的 `hermes-agent==0.19.0` 缺少必要接口，即使显示 enabled 也无法使用。安装后用一段合成对话跑 `maintain`，换窗后沿来源编号查回原文。出现 `needs_review` 或 `outcome_unknown` 时按[插件手册](integrations/hermes/README.md)分开处理。
+### Windows 快速安装
+
+首次安装 Hermes 可直接从[新环境安装步骤](integrations/hermes/README.md#windows-powershell)开始。已有 Hermes 的用户可以先在 PowerShell 确认启动程序、当前 profile 和配置文件位置。
+
+```powershell
+Get-Command hermes -All | Select-Object CommandType, Source
+Get-Command python -All -ErrorAction SilentlyContinue | Select-Object CommandType, Source
+hermes profile list
+hermes config path
+node --version
+```
+
+1. 从 [Releases](https://github.com/birdisleeee/companion-ai-self-awareness-memory/releases) 下载 `companion-memory-v0.3.1.zip` 和同名 `.sha256`。核对摘要，解压后用 **Hermes 所在环境的 Python** 运行 `python -B companion-memory/manage.py preflight`。首次搭建、多个 Python 或指定 profile 的用户请按[分步安装](integrations/hermes/README.md#windows-powershell)操作。
+2. 看到 `compatible: true` 后，把整个 `companion-memory` 文件夹放进配置文件旁的 `plugins` 目录。在同一 profile 运行 `hermes plugins enable companion-memory`。**首次启用可能联网下载 Python 与依赖，Windows 实测约 4 分钟**，耗时随网络和缓存变化。
+3. 按提示重载，新会话输入 `/companion-memory doctor`。确认 3 个工具、2 个钩子和 1 个命令已注册。用虚构对话试跑 `/companion-memory maintain`，再换窗从已保存的经历查回原话。整理沿用宿主模型，可能计费。
+
+**看不到工具时**，先确认会话权限。若 Hermes 延迟展示工具，Agent 先用 `tool_search` 查找，例如 `{"queries":["companion_memory_browse"]}`，再用 `tool_describe` 核对参数，最后通过 `tool_call` 读取。查找工具用 `queries` 数组，搜索记忆用 `query` 字符串。普通用户可直接说「请展开最近一篇经历，按来源编号核对原话」。见[完整调用示例](integrations/hermes/README.md#延迟工具调用)。
+
+接口验收基准为 Hermes 官方源码 `838e3ff`。PyPI 的 `hermes-agent==0.19.0` 缺少必要接口。即使显示 enabled，仍需确认实际注册。遇到 `needs_review` 或 `outcome_unknown` 时，按[插件手册](integrations/hermes/README.md#出错时按状态处理)分别处理。
 
 ### 一段经历怎样影响下一次选择
 
@@ -163,11 +183,9 @@ npm run verify
 
 Add lasting memory to an agent you already run. The host supplies conversation, identity and judgment. This component connects original sources, experiences, first-person interpretations and later corrections. Each profile starts empty.
 
-**[Download the Hermes plugin](https://github.com/birdisleeee/companion-ai-self-awareness-memory/releases)** · [Installation](integrations/hermes/README.md) · [Tested scope](HERMES_PLUGIN_ACCEPTANCE.md) · [Architecture](GUIDE.md)
+**[Download the Hermes plugin](https://github.com/birdisleeee/companion-ai-self-awareness-memory/releases)** · [Installation](integrations/hermes/README.md#english) · [Tested scope](HERMES_PLUGIN_ACCEPTANCE.md) · [Architecture](GUIDE.md)
 
-Use the matching ZIP. Run `python -B companion-memory/manage.py preflight` with the interpreter used by Hermes, then verify registration with `/companion-memory doctor` in a fresh session. Tested against official commit `838e3ff`. PyPI `hermes-agent==0.19.0` lacks required APIs even if enabling succeeds. Check an actual saved source after restart.
-
-- **Hermes with Node.js 20+** — extract the ZIP under the intended private profile’s `plugins/`, run `hermes plugins enable companion-memory` there, reload as directed and check `/companion-memory status` in a new session. All four task adapters use the host model. Sessions in the same profile share memory. Give separate users separate profiles.
+- **Hermes with Node.js 20+** — follow the [installation guide](integrations/hermes/README.md#english) or the [Windows quick start](#windows-quick-start). All four task adapters use the host model. Sessions in the same profile share memory. Give separate users separate profiles.
 - **Custom agents** — embed [MemoryService](SERVICE_SETUP.md) in Node or connect through its private stdio interface. Other hosts supply identity, source intake, judgments, request loading and scheduling.
 - **Architecture and examples** — run `npm run example:self` from the source tree, or follow [the independent agent guide](AGENT_SETUP.md) and [builder skill](skills/build-agent-memory/SKILL.md).
 
@@ -176,6 +194,26 @@ Use the matching ZIP. Run `python -B companion-memory/manage.py preflight` with 
 This independent project grew out of a companion agent built on [Hermes Agent](https://github.com/NousResearch/hermes-agent). The MIT distribution includes mechanisms, blank templates and synthetic tests. Retrieval uses BM25. Hermes can optionally combine it with a local embedding service for recent memories. Dedicated vector indexes, proactive contact, custom domain tools and existing-library imports are separate integrations.
 
 “Self-awareness” here means persistent self-modeling and behavioral continuity: remembering experiences, retaining questions of its own, forming revisable interpretations, and using them later. This is not scientific evidence of subjective consciousness.
+
+### Windows quick start
+
+New to Hermes? Start with the [fresh installation steps](integrations/hermes/README.md#windows-quick-start). Already running Hermes? Use PowerShell to locate your launchers, the active profile and its configuration.
+
+```powershell
+Get-Command hermes -All | Select-Object CommandType, Source
+Get-Command python -All -ErrorAction SilentlyContinue | Select-Object CommandType, Source
+hermes profile list
+hermes config path
+node --version
+```
+
+1. Download `companion-memory-v0.3.1.zip` and its `.sha256` file from [Releases](https://github.com/birdisleeee/companion-ai-self-awareness-memory/releases). Verify the checksum and extract the ZIP. Run `python -B companion-memory/manage.py preflight` using **the Python interpreter that runs Hermes**. For a fresh install, multiple interpreters or a named profile, follow the [Windows guide](integrations/hermes/README.md#windows-quick-start).
+2. After `compatible: true`, copy the entire `companion-memory` folder into `plugins` beside the configuration file. Run `hermes plugins enable companion-memory` in the same profile. **First activation may download Python and dependencies. It took about four minutes in a Windows test.** Network speed and caches affect timing.
+3. Reload as directed and run `/companion-memory doctor` in a new chat. Look for three tools, two hooks and one command. Try a fictional conversation, run `/companion-memory maintain`, then verify the original text of a saved experience in a fresh chat. Maintenance uses your host model and may incur charges.
+
+**Missing tools?** Check session permissions. With deferred tools the agent first calls `tool_search` with arguments such as `{"queries":["companion_memory_browse"]}`, then checks the schema with `tool_describe` and reads the record via `tool_call`. Tool discovery takes a `queries` array. Memory search takes a `query` string. In chat, try “Open the latest saved experience and check the original messages using its source IDs.” See the [full example](integrations/hermes/README.md#deferred-tool-calls).
+
+The interface baseline is official Hermes commit `838e3ff`. PyPI `hermes-agent==0.19.0` lacks required APIs. Check actual registration even when the plugin appears enabled. For `needs_review` or `outcome_unknown`, see [operator recovery](integrations/hermes/README.md#operator-recovery).
 
 ### A personal history that grows from lived interaction
 
