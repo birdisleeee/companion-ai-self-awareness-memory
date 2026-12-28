@@ -1,5 +1,11 @@
 # 长期记忆与知识库：资料怎样组织、关联和被使用
 
+本库是外部记忆构建与治理组件的持久资料层。[主体派生档案](AGENT_SELF_PROFILE.md)在来源和正式经历之后，组织有依据、可修订的认识。[统一组件](COMPONENT_SETUP.md)已实现自动综合、历史和来源失效处理；当前规范状态在各主体 `memory/memory-state.json`的 `selfProfile`扩展，`self/profile.md`是可重建视图。下文完整人物与领域文件布局仍需适配，不会自动批量创建。
+
+档案与原经历各自保存，来源订正或撤回时须检查受影响的认识。稳定 MIND 作为读取指南使用它，不因档案更新而被自动重写。插件如何统一维护这些资料见[统一服务设计](UNIFIED_MEMORY_SERVICE.md)。
+
+主体归属采用[一主体一私库](MEMORY_SUBJECTS.md)的默认设计：人物／实体身份入口仍在原身份目录，`self`是当前主体的导航与派生认识入口，二者绑定同一稳定身份，不维护重复基本资料。其他Agent有自己的私有实例；库所属主体、资料涉及对象、作者和视角不能仅按所在文件夹推断。
+
 默认入口为 `MemoryRuntime`，不依赖动态反思或 Keepalive。它提供通用归档后关系/订正整合，`context()` 的 `sources` 是可直接回读的原始事件，`requestParts()` 区分规则与资料。本文涉及派生 MIND 证据ID、动态状态或 `CompanionRuntime` 的部分属于另选扩展；基础接线见[Agent 说明](AGENT_SETUP.md)。
 
 长期记忆与知识库（Long-term Memory and Knowledge Repository）是这套架构的**持久资料层**：保存经历、感受、人物与对象、偏好与相处约定、个人计划、项目、知识、方法和经验，让它们有身份、有来源、能关联、可修订，也能在以后找回来。

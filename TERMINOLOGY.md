@@ -9,15 +9,16 @@
 | 名称 | 英文 | 做什么 |
 | --- | --- | --- |
 | 原始会话记录 | Source Conversation Log | 保存双方原话、角色、时间和来源 |
-| 增量记忆候选提取 | Incremental Memory Candidate Extraction | 对新增记录提出值得回看的线索 |
+| 增量提取 | Incremental Extraction | 对新增记录提出值得回看的线索 |
 | 批次与检查点管理 | Batch and Checkpoint Management | 固定范围、分页、提交和恢复 |
 | 持久化记忆暂存区 | Durable Memory Staging Area | 保留候选和处理状态 |
 | 原文回读与证据准备 | Source Replay and Evidence Preparation | 提供完整双方交流与相关来源 |
-| 周期性记忆巩固 | Periodic Memory Consolidation | 结合原文、候选和旧资料理解、归档、自主补记 |
+| 经历巩固 | Episodic Consolidation | 结合原文、候选和旧资料理解、归档、自主补记 |
 | 领域记忆归档 | Domain Memory Archival | 按业务职责保存记忆 |
 | 来源与提交凭据 | Provenance and Commit Receipts | 说明来自哪里、实际保存了什么 |
 | 持久化完整性与并发控制 | Persistence Integrity and Concurrency Control | 原子保存、锁、版本与恢复 |
-| 归档后知识整合 | Post-archival Knowledge Integration | 跨记录关联、卡片补记与导航 |
+| 知识整合 | Post-archival Knowledge Integration | 跨记录关联、卡片补记与导航 |
+| 主体档案综合 | Self-profile Synthesis | 跨经历形成带依据、可修订且按主体隔离的认识 |
 
 ## 2. 找回与使用
 

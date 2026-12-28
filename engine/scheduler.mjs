@@ -1,6 +1,7 @@
 // A bounded scheduling kernel for an existing host. Call runDue from the host's
 // timer; importing this file starts no timer, process, network client or service.
 import fs from 'node:fs';
+import { withFileLock } from './file-lock.mjs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 
@@ -54,7 +55,7 @@ function policyFor(overrides = {}, defaults = DEFAULT_SCHEDULE_POLICY) {
   }
   return p;
 }
-function localTime(at, timezone) {
+export function localTime(at, timezone) {
   const parts = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {
     timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit',
     hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
@@ -108,13 +109,7 @@ export class FileScheduleStore {
   filename() { return path.join(this.directory, 'scheduler-state.json'); }
   locked(fn) {
     fs.mkdirSync(this.directory, { recursive: true, mode: 0o700 });
-    const lock = path.join(this.directory, '.scheduler.lock');
-    let fd;
-    try { fd = fs.openSync(lock, 'wx', 0o600); } catch (error) {
-      if (error.code === 'EEXIST') throw new Error('STORE_LOCKED');
-      throw error;
-    }
-    try { return fn(); } finally { fs.closeSync(fd); fs.unlinkSync(lock); }
+    return withFileLock(path.join(this.directory, '.scheduler.lock'), fn);
   }
   read() { return validState(JSON.parse(fs.readFileSync(this.filename(), 'utf8'))); }
   write(state) { atomicWrite(this.filename(), validState(state)); }
@@ -260,6 +255,6 @@ export class MemoryScheduler extends CompanionScheduler {
   constructor(store, runtime, policy = {}) { super(store, runtime, policy, DEFAULT_MEMORY_SCHEDULE_POLICY); }
 }
 
-// A .scheduler.lock file left by process termination is not an expired job lease.
-// Stop all writers and inspect scheduler-state.json before removing a stale lock.
+// A dead process's valid lock can be recovered. A live or malformed lock is not
+// stolen. Job reservations retain their own at-most-once slot semantics.
 // Runtime callbacks must honor AbortSignal; promises cannot forcibly stop host code.

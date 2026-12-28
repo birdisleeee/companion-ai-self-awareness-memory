@@ -6,6 +6,14 @@
   },
   "purpose": "单主体资料库的逻辑分区、资料单元、来源与引用蓝图；不预填身份、对象或经历。",
   "pathBase": "所有逻辑路径相对于宿主选择的私有 repository 根目录。花括号表示宿主分配的稳定身份或实际日期。",
+  "subjectBindingBlueprint": {
+    "mode": "implemented_component_binding_with_domain_blueprint",
+    "default": "每个Agent使用独立私有记忆实例与固定主体；组件和空模板可复用，真实内容不随主体切换而改写。",
+    "entityIdentity": "主体与persons中的人物或Agent身份入口使用同一个稳定实体身份；不复制两份基本资料。",
+    "selfEntry": "self是当前实例绑定主体的导航与派生档案入口；已有经历和任务可以继续留在人物或项目目录。",
+    "attribution": "库所属主体、来源表达者、实际行动者、表达作者与视角、资料涉及对象及读取者分别记录。",
+    "currentBoundary": "MemoryComponent已实现稳定宿主绑定、唯一实体引用、各自self和私有scope；事件仍为既有用户/助手角色。细分视角、跨Agent共享及既有文件库导入需适配。"
+  },
   "physicalImplementations": {
     "runnable_snapshot": {
       "mode": "implemented",
@@ -30,6 +38,22 @@
       "categoryPolicy": "schedule 仅在日程记忆模块启用时接受；分类 Markdown 为可重建投影，不能通过编辑它绕过规范状态。",
       "scope": "可运行的轻量保存方式；不自动生成下方全部人物、实体或项目目录。"
     },
+    "unified_component": {
+      "mode": "implemented",
+      "entrypoint": "memory-service.mjs",
+      "component": "memory-component.mjs",
+      "privateProcess": "service/stdio.mjs",
+      "serviceReceipts": "agents/{agentId}/maintenance/task-receipts.json (service-managed mode)",
+      "registry": "agents.json",
+      "newEntity": "persons/{agentId}/entity.json",
+      "agentRoot": "agents/{agentId}/",
+      "selfIdentity": "agents/{agentId}/self/identity.json",
+      "profileCanonicalExtension": "agents/{agentId}/memory/memory-state.json:selfProfile",
+      "profileView": "agents/{agentId}/self/profile.md",
+      "selfMemoryCanonical": "agents/{agentId}/memory/memory-state.json:memories[].self",
+      "selfMemoryView": "agents/{agentId}/self/memories.md",
+      "boundary": "显式选择组件入口才增加主体档案状态；默认MemoryRuntime的规范集合保持原状。外部既有实体只保留经核引用，不自动迁移。"
+    },
     "file_based_blueprint": {
       "mode": "blueprint",
       "generatedAutomatically": false,
@@ -40,6 +64,7 @@
         "人物偏好、相处约定、自己的日记与个人计划归相应人物；财务按需展开，不自动创建工程项目。",
         "新建工程或研究项目之前先核对唯一项目身份、已知别名与所属专题，专题引用主档。",
         "校验稳定身份、资料主体、作者、原始来源、认识性质和有效时间。",
+        "按可信配置绑定当前主体和唯一实体入口；人物目录位置不代替作者或视角，其他Agent读取不成为自己的亲历。",
         "提交前读实际旧资料，区分新增、变化、纠正和不确定。",
         "按稳定目标原子保存，并读回真实结果；多文件目标逐项保留提交凭据。",
         "保存成功后再更新目录和可重建检索索引；缓存不反写资料正文。",
@@ -50,6 +75,8 @@
   },
   "fieldConventions": {
     "stableId": "资料单元稳定身份；重命名或移动文件不改变身份。",
+    "memoryOwnerRef": "目标领域字段：本实例服务的Agent稳定身份；由可信宿主绑定，不是当前事件API新增参数。",
+    "viewpointRef": "目标领域字段：这份主观表达或理解属于哪个主体的视角；不同于读取者。",
     "subjectRefs": "资料涉及的人物、实体或项目等稳定身份；不同于撰写者。",
     "author": { "id": "撰写或形成这份记录的主体稳定身份", "type": ["agent", "person"] },
     "sourceRefs": "真实原始来源身份数组，例如实际消息、工具回执或原始材料记录；资料卡互相引用另放 links，不能用相似标题、兴趣卡或反思自述替代原始来源。",
@@ -75,6 +102,16 @@
       "adapterResponsibilities": "可沿用宿主现有会话库或材料库，不强制复制；保持身份、角色、时间、正文和访问范围，可按来源回读。"
     },
     {
+      "id": "agent-self-profile",
+      "mode": "domain_blueprint_with_component_snapshot_implementation",
+      "generatedAutomatically": false,
+      "pathPattern": ["self/index.md", "self/profile.md", "self/revisions/{revisionId}.md"],
+      "unit": "当前主体的身份导航及跨经历形成的派生档案，不复制人物基本资料或改写原经历。",
+      "refs": ["memoryOwnerRef", "entityRef", "author", "viewpointRef", "sourceRefs", "memoryRefs", "links"],
+      "genericCategories": ["profile", "reflection"],
+      "adapterResponsibilities": "组件快照版已绑定唯一实体、保存带来源的认识与历史并生成self/profile.md；本节的完整领域文件和结构化范围/反例仍需适配，不因认识更新改写SOUL或MIND。"
+    },
+    {
       "id": "person-basic-profile",
       "mode": "blueprint",
       "pathPattern": ["persons/{personId}/basic.md"],
@@ -87,7 +124,7 @@
       "id": "person-entity-card",
       "mode": "blueprint",
       "pathPattern": ["persons/{personId}/entity.md"],
-      "unit": "一个人物对象的身份卡、别名与其他资料入口",
+      "unit": "一个人物或Agent对象的身份卡、别名与其他资料入口；当前主体也引用同一稳定身份",
       "refs": ["personId", "subjectRefs", "links"],
       "genericCategories": ["profile"],
       "adapterResponsibilities": "维护稳定人物身份、别名与资料引用；同名不自动合并，关系判断保留来源和不确定性。"

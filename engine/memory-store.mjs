@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { withFileLock } from './file-lock.mjs';
 
 export const MEMORY_CATEGORIES = Object.freeze([
   'experience', 'profile', 'commitment', 'lesson', 'knowledge', 'reflection', 'schedule'
@@ -30,7 +31,7 @@ function validateState(state, scope) {
   check(state.extraction && state.archive && Array.isArray(state.extraction.batches) &&
     Array.isArray(state.archive.batches), 'INVALID_MEMORY_STATE');
 }
-function atomicWrite(file, content, mode = 0o600) {
+export function atomicWrite(file, content, mode = 0o600) {
   const temp = `${file}.${process.pid}.${crypto.randomUUID()}.tmp`;
   let fd;
   try {
@@ -55,32 +56,7 @@ export class FileMemoryStore {
     this.lock = path.join(this.directory, '.memory-write.lock');
   }
   _withLock(action) {
-    let fd;
-    try { fd = fs.openSync(this.lock, 'wx', 0o600); }
-    catch (error) {
-      if (error.code !== 'EEXIST') throw error;
-      // A crashed writer leaves its PID. Never steal a lock from a live process.
-      let owner;
-      try { owner = JSON.parse(fs.readFileSync(this.lock, 'utf8')); } catch { throw new Error('STORE_LOCKED'); }
-      check(Number.isSafeInteger(owner.pid) && owner.pid > 0, 'STORE_LOCKED');
-      try { process.kill(owner.pid, 0); throw new Error('STORE_LOCKED'); }
-      catch (probe) { if (probe.code !== 'ESRCH') throw new Error('STORE_LOCKED'); }
-      // Claim stale-lock recovery separately so two recovering writers cannot remove each other's lock.
-      const recovery = `${this.lock}.recovery`;
-      let recoveryFd;
-      try { recoveryFd = fs.openSync(recovery, 'wx', 0o600); }
-      catch { throw new Error('STORE_LOCKED'); }
-      try {
-        const current = JSON.parse(fs.readFileSync(this.lock, 'utf8'));
-        check(current.token === owner.token, 'STORE_LOCKED');
-        fs.unlinkSync(this.lock);
-        fd = fs.openSync(this.lock, 'wx', 0o600);
-      } finally { fs.closeSync(recoveryFd); fs.unlinkSync(recovery); }
-    }
-    try {
-      fs.writeFileSync(fd, JSON.stringify({ pid: process.pid, token: crypto.randomUUID() }));
-      fs.fsyncSync(fd); return action();
-    } finally { fs.closeSync(fd); fs.unlinkSync(this.lock); }
+    return withFileLock(this.lock, action);
   }
   initialize() {
     fs.mkdirSync(this.directory, { recursive: true, mode: 0o700 });

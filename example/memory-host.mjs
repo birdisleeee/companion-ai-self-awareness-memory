@@ -13,7 +13,7 @@ export const memoryId = event => `memory-${event.id}`;
 /** Deterministic cognition double: exercises contracts, not semantic quality. */
 export function syntheticMemoryTask({ task, data }) {
   if (task === 'extract') return data.events.map(event => ({ category: 'knowledge', text: event.text,
-    sourceRefs: [event.id], epistemicStatus: 'reported' }));
+    sourceRefs: [event.id], epistemicStatus: event.role === 'user' ? 'reported' : 'subjective' }));
   if (task === 'archive') return data.events.map(event => ({ id: memoryId(event),
     category: event.role === 'user' ? 'knowledge' : 'experience',
     text: event.role === 'user' ? event.text : `## 发生了什么\n合成演示：讨论了标本盒标签。\n\n## 我的感受\n${event.text}\n\n## 我需要记住的\n合成演示：留下这次讨论，未来有材料再比较。`,

@@ -1,9 +1,10 @@
+import { profileBrief, profileRequest } from './self-profile-engine.mjs';
 import { MEMORY_CATEGORIES, check, digest, identifier, timestamp } from './memory-store.mjs';
 
 export const DEFAULT_MEMORY_POLICY = Object.freeze({
   batchSize: 100, pageSize: 25, archiveEventLimit: 100, callbackTimeoutMs: 60000,
   retryAfterMs: 60000, maxAttempts: 3, maxCandidatesPerPage: 100, maxMemoriesPerBatch: 100,
-  scheduleEnabled: false
+  scheduleEnabled: false, extractionRoles: ['user'], selfEntityRef: null
 });
 const clone = value => structuredClone(value);
 const active = event => event.active;
@@ -14,7 +15,12 @@ function policyFor(options) {
     'maxAttempts', 'maxCandidatesPerPage', 'maxMemoriesPerBatch']) {
     check(Number.isSafeInteger(p[key]) && p[key] > 0, 'INVALID_POLICY');
   }
-  check(typeof p.scheduleEnabled === 'boolean', 'INVALID_POLICY'); return p;
+  check(typeof p.scheduleEnabled === 'boolean', 'INVALID_POLICY');
+  check(Array.isArray(p.extractionRoles) && p.extractionRoles.length > 0 &&
+    new Set(p.extractionRoles).size === p.extractionRoles.length && p.extractionRoles.every(v => ['user', 'assistant'].includes(v)), 'INVALID_EXTRACTION_ROLES');
+  check(p.selfEntityRef === null || identifier(p.selfEntityRef), 'INVALID_SELF_OWNER');
+  p.extractionRoles = Object.freeze([...p.extractionRoles]);
+  return p;
 }
 function abortIf(signal) { if (signal?.aborted) throw new Error('OPERATION_ABORTED'); }
 async function bounded(callback, input, timeoutMs, signal) {
@@ -43,12 +49,12 @@ function mutate(store, fn) {
     catch (error) { if (error.message !== 'REVISION_CONFLICT' || attempt === 2) throw error; }
   }
 }
-function validateSources(item, sourceMap, { extraction = false } = {}) {
+function validateSources(item, sourceMap, { extraction = false, extractionRoles = ['user'] } = {}) {
   check(Array.isArray(item.sourceRefs) && item.sourceRefs.length > 0 && item.sourceRefs.length <= 100 &&
     new Set(item.sourceRefs).size === item.sourceRefs.length && item.sourceRefs.every(id => sourceMap.has(id)), 'INVALID_SOURCE');
   const roles = item.sourceRefs.map(id => sourceMap.get(id).role);
   check(['reported', 'observed', 'subjective', 'inference'].includes(item.epistemicStatus), 'INVALID_EPISTEMIC_STATUS');
-  if (extraction) check(roles.every(role => role === 'user'), 'EXTRACTION_REQUIRES_USER_SOURCE');
+  if (extraction) check(roles.every(role => extractionRoles.includes(role)), 'EXTRACTION_REQUIRES_USER_SOURCE');
   if (item.epistemicStatus === 'reported') check(roles.includes('user'), 'USER_FACT_REQUIRES_USER_SOURCE');
   if (item.epistemicStatus === 'subjective') check(roles.includes('assistant'), 'SUBJECTIVE_REQUIRES_ASSISTANT_SOURCE');
   // Transcript events support observations of the conversation, not independently verified outside facts.
@@ -59,8 +65,17 @@ function validateItem(item, sourceMap, p, options = {}) {
   check(typeof item.text === 'string' && item.text.trim().length > 0 && item.text.length <= 12000, 'INVALID_TEXT');
   check(MEMORY_CATEGORIES.includes(item.category), 'INVALID_CATEGORY');
   check(p.scheduleEnabled || item.category !== 'schedule', 'SCHEDULE_DISABLED');
-  validateSources(item, sourceMap, options);
-  return { category: item.category, text: item.text.trim(), sourceRefs: [...item.sourceRefs].sort(), epistemicStatus: item.epistemicStatus };
+  validateSources(item, sourceMap, { ...options, extractionRoles: p.extractionRoles });
+  let self;
+  if (Object.hasOwn(item, 'selfKind')) {
+    check(p.selfEntityRef && ['preference', 'stance', 'change', 'identity'].includes(item.selfKind), 'INVALID_SELF_KIND');
+    check(['profile', 'reflection'].includes(item.category) && ['subjective', 'inference'].includes(item.epistemicStatus), 'INVALID_SELF_MEMORY_NATURE');
+    check(!['self', 'authorRef', 'subjectRef', 'ownerRef', 'scope'].some(k => Object.hasOwn(item, k)), 'SELF_OWNER_HOST_ASSIGNED');
+    check(item.sourceRefs.some(id => { const e = sourceMap.get(id); return e.role === 'assistant' && e.speakerRef === p.selfEntityRef; }), 'SELF_REQUIRES_OWN_SOURCE');
+    self = { kind: item.selfKind, subjectRef: p.selfEntityRef, authorRef: p.selfEntityRef };
+  }
+  return { category: item.category, text: item.text.trim(), sourceRefs: [...item.sourceRefs].sort(), epistemicStatus: item.epistemicStatus,
+    ...(self ? { self } : {}) };
 }
 function pagesOf(events, pageSize) {
   const pages = [];
@@ -71,6 +86,11 @@ function proof(events) {
   return { eventIds: events.map(e => e.id), eventCount: events.length,
     digest: digest(events), roles: [...new Set(events.map(e => e.role))],
     coverage: 'complete_snapshot', meaning: 'Program delivered every snapshot event; not proof of semantic comprehension.' };
+}
+function expiredBrief(state, batch) {
+  if (!batch?.profileBrief?.claims.length) return false;
+  const current = profileBrief(state);
+  return batch.profileBrief.claims.some(old => !current.claims.some(c => c.id === old.id && digest(c) === digest(old)));
 }
 function pendingBatch(state, lane) { return state[lane].batches.find(b => !['complete', 'cancelled'].includes(b.status)); }
 function available(batch, at, p) {
@@ -110,7 +130,11 @@ export class MemoryPipeline {
     check(['user', 'assistant'].includes(input.role), 'INVALID_ROLE');
     check(typeof input.text === 'string' && input.text.trim().length && input.text.length <= 1000000, 'INVALID_TEXT');
     const at = timestamp(input.at);
-    const event = { id: input.id, sessionId: input.sessionId, scope: input.scope, role: input.role, at, text: input.text };
+    check(input.speakerRef === undefined || identifier(input.speakerRef), 'INVALID_SPEAKER_REF');
+    if (input.origin !== undefined) check(input.origin && Object.keys(input.origin).sort().join(',') === 'kind,reference' &&
+      ['conversation', 'diary', 'activity'].includes(input.origin.kind) && identifier(input.origin.reference), 'INVALID_SOURCE_ORIGIN');
+    const event = { id: input.id, sessionId: input.sessionId, scope: input.scope, role: input.role, at, text: input.text,
+      ...(input.speakerRef === undefined ? {} : { speakerRef: input.speakerRef }), ...(input.origin === undefined ? {} : { origin: clone(input.origin) }) };
     return mutate(this.store, state => {
       const found = state.events.find(e => e.id === input.id);
       if (found) {
@@ -130,12 +154,13 @@ export class MemoryPipeline {
     const reservation = mutate(this.store, state => {
       let batch = pendingBatch(state, 'extraction');
       if (!batch) {
-        const users = state.events.filter(e => active(e) && e.role === 'user' && e.seq > state.extraction.cursor).slice(0, p.batchSize);
+        const users = state.events.filter(e => active(e) && p.extractionRoles.includes(e.role) && e.seq > state.extraction.cursor).slice(0, p.batchSize);
         if (!users.length) return { unchanged: true, value: { status: 'idle' } };
         const id = `extract-${digest({ scope: state.scope, ids: users.map(e => e.id) }).slice(0, 24)}`;
         batch = { id, scope: state.scope, status: 'ready', eventIds: users.map(e => e.id), throughSeq: users.at(-1).seq,
           pages: pagesOf(users, p.pageSize).map((items, index) => ({ index, eventIds: items.map(e => e.id), status: 'pending', digest: digest(items) })),
-          pageIndex: 0, attempts: 0, createdAt: at, leaseUntil: null };
+          pageIndex: 0, attempts: 0, createdAt: at, leaseUntil: null,
+          ...(p.selfEntityRef ? { selfOwnerRef: p.selfEntityRef } : {}) };
         state.extraction.batches.push(batch);
       }
       const reason = available(batch, at, p);
@@ -150,7 +175,8 @@ export class MemoryPipeline {
     try {
       check(events.every(e => e?.active && e.scope === this.scope), 'SOURCE_REVOKED');
       const output = await bounded(this.host.extract, { batchId: batch.id, pageIndex: page.index, pageCount: batch.pages.length,
-        scope: this.scope, at, events: clone(events), readProof: proof(events) }, p.callbackTimeoutMs, signal);
+        scope: this.scope, at, events: clone(events), readProof: proof(events),
+        ...(batch.selfOwnerRef ? { selfOwnerRef: batch.selfOwnerRef } : {}) }, p.callbackTimeoutMs, signal);
       abortIf(signal);
       check(Array.isArray(output) && output.length <= p.maxCandidatesPerPage, 'INVALID_EXTRACTION_OUTPUT');
       const sources = new Map(events.map(e => [e.id, e]));
@@ -188,6 +214,10 @@ export class MemoryPipeline {
     const p = this.policy;
     const reservation = mutate(this.store, state => {
       let batch = pendingBatch(state, 'archive');
+      if (expiredBrief(state, batch)) {
+        batch.status = 'cancelled'; batch.cancelledAt = at; batch.leaseUntil = null;
+        return { status: 'deferred', reason: 'profile_context_changed', batchId: batch.id };
+      }
       if (!batch) {
         const candidates = state.candidates.filter(c => c.status === 'pending');
         const fresh = state.events.filter(e => active(e) && e.seq > state.archive.cursor).slice(0, p.archiveEventLimit);
@@ -196,10 +226,12 @@ export class MemoryPipeline {
         const sessionIds = new Set(state.events.filter(e => sourceIds.has(e.id) || fresh.some(f => f.id === e.id)).map(e => e.sessionId));
         // Read every original turn in each selected session at this snapshot, never just candidate snippets.
         const events = state.events.filter(e => active(e) && sessionIds.has(e.sessionId));
-        const id = `archive-${digest({ scope: state.scope, candidateIds: candidates.map(c => c.id), eventIds: events.map(e => e.id), cursor: state.archive.cursor }).slice(0, 24)}`;
+        const id = `archive-${digest({ scope: state.scope, candidateIds: candidates.map(c => c.id), eventIds: events.map(e => e.id), cursor: state.archive.cursor, generation: state.archive.batches.length }).slice(0, 24)}`;
         batch = { id, scope: state.scope, status: 'ready', candidateIds: candidates.map(c => c.id), eventIds: events.map(e => e.id),
           sessionIds: [...sessionIds], throughSeq: fresh.at(-1)?.seq ?? state.archive.cursor,
-          readProof: proof(events), attempts: 0, createdAt: at, leaseUntil: null };
+          readProof: proof(events), attempts: 0, createdAt: at, leaseUntil: null,
+          ...(p.selfEntityRef ? { selfOwnerRef: p.selfEntityRef } : {}) };
+        if (state.selfProfile) batch.profileBrief = profileBrief(state);
         state.archive.batches.push(batch);
       }
       const reason = available(batch, at, p);
@@ -212,9 +244,12 @@ export class MemoryPipeline {
     const candidates = batch.candidateIds.map(id => snapshot.candidates.find(c => c.id === id));
     try {
       check(events.every(e => e?.active && e.scope === this.scope), 'SOURCE_REVOKED');
+      check(!expiredBrief(snapshot, batch), 'PROFILE_CONTEXT_CHANGED');
       check(candidates.every(c => c?.status === 'pending'), 'CANDIDATE_NOT_PENDING');
       const output = await bounded(this.host.archive, { batchId: batch.id, scope: this.scope, at,
         candidates: clone(candidates), events: clone(events), readProof: clone(batch.readProof),
+        ...(batch.selfOwnerRef ? { selfOwnerRef: batch.selfOwnerRef } : {}),
+        ...(batch.profileBrief ? { profileBrief: clone(batch.profileBrief) } : {}),
         pages: pagesOf(events, p.pageSize).map((page, index) => ({ index, events: clone(page), readProof: proof(page) })) }, p.callbackTimeoutMs, signal);
       abortIf(signal);
       check(Array.isArray(output) && output.length <= p.maxMemoriesPerBatch, 'INVALID_ARCHIVE_OUTPUT');
@@ -228,7 +263,8 @@ export class MemoryPipeline {
           const candidate = candidates.find(c => c.id === id);
           check(candidate.sourceRefs.some(ref => clean.sourceRefs.includes(ref)), 'CANDIDATE_SOURCE_MISSING');
         }
-        return { id: item.id, ...clean, candidateIds: [...item.candidateIds] };
+        const request = profileRequest(item, clean, sources, batch);
+        return { id: item.id, ...clean, candidateIds: [...item.candidateIds], ...(request ? { request } : {}) };
       });
       check(new Set(items.map(item => item.id)).size === items.length, 'DUPLICATE_MEMORY_ID');
       return mutate(this.store, state => {
@@ -236,15 +272,21 @@ export class MemoryPipeline {
         const current = state.archive.batches.find(b => b.id === batch.id);
         check(current?.runToken === token && current.status === 'running', 'STALE_BATCH');
         check(events.every(e => state.events.some(s => s.id === e.id && s.active)), 'SOURCE_REVOKED');
+        check(!expiredBrief(state, current), 'PROFILE_CONTEXT_CHANGED');
         const saved = [];
-        for (const item of items) {
-          const fingerprint = digest({ category: item.category, text: item.text, sourceRefs: item.sourceRefs, epistemicStatus: item.epistemicStatus });
+        for (const { request, ...item } of items) {
+          const fingerprint = digest({ category: item.category, text: item.text, sourceRefs: item.sourceRefs, epistemicStatus: item.epistemicStatus,
+            ...(item.self ? { self: item.self } : {}) });
           const existingById = state.memories.find(m => m.id === item.id);
           check(!existingById || existingById.fingerprint === fingerprint, 'MEMORY_ID_CONFLICT');
           const existing = existingById ?? state.memories.find(m => m.active && m.fingerprint === fingerprint);
           if (existing) { check(existing.active, 'MEMORY_REVOKED'); saved.push(existing.id); continue; }
           const memory = { ...item, fingerprint, scope: state.scope, status: 'active', active: true, createdAt: at, batchId: batch.id };
           state.memories.push(memory); saved.push(memory.id);
+          if (request) {
+            const log = state.selfProfile;
+            (log.requests ??= []).push({ ...request, memoryId: memory.id, at, status: 'pending' });
+          }
           state.provenance.push({ memoryId: memory.id, sourceRefs: clone(memory.sourceRefs), candidateIds: clone(memory.candidateIds),
             batchId: batch.id, sourceDigest: digest(events.filter(e => memory.sourceRefs.includes(e.id))), at });
           delta(state, 'memory_added', { id: memory.id, kind: 'memory', text: memory.text,
@@ -287,11 +329,15 @@ export class MemoryPipeline {
         m.active = false; m.status = 'invalidated'; m.revokedAt = at; memoryIds.push(m.id);
       }
       for (const lane of ['extraction', 'archive']) {
-        for (const batch of state[lane].batches.filter(b => !['complete', 'cancelled'].includes(b.status) && b.eventIds.includes(id))) {
+        for (const batch of state[lane].batches.filter(b => !['complete', 'cancelled'].includes(b.status) &&
+          (b.eventIds.includes(id) || (lane === 'archive' && expiredBrief(state, b))))) {
           batch.status = 'cancelled'; batch.cancelledAt = at; batch.leaseUntil = null;
           // Uncommitted staged candidates must not survive a cancelled extraction batch.
           for (const c of state.candidates.filter(c => c.batchId === batch.id && c.status === 'staged')) c.status = 'invalidated';
         }
+      }
+      for (const request of state.selfProfile?.requests ?? []) {
+        if (request.status === 'pending' && memoryIds.includes(request.memoryId)) request.status = 'revoked';
       }
       delta(state, 'source_revoked', { id, memoryIds }, at);
       state.audit.push({ type: 'source_revoked', id, memoryIds, at }); return { revoked: true, memoryIds };

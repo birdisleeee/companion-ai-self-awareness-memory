@@ -1,5 +1,7 @@
 # 消息身份、原文与来源链
 
+主体与视角的目标约定见[当前主体、人物对象与记忆视角](MEMORY_SUBJECTS.md)。以下当前事件字段仍按既有接口使用；`scope`与`role`不自动完成多Agent的作者、行动者和主观视角映射。插件需从可信宿主获取归属，不能将其他Agent的第一人称记录改成当前主体的亲历。
+
 归档版本身份与原消息身份分开。`createMemoryHost` 将归档草稿 `id` 与冻结 `batchId` 确定性组合成最终记忆 ID，允许不同时间同主题的记忆分别保留；不会改原消息 ID 或 `sourceRefs`。整合使用实际交付的最终记忆 ID。直接接 `host.archive` 的宿主自行保证版本身份唯一且保存重试稳定；相同主题不等于同一记忆版本。
 
 默认入口为 `MemoryRuntime`，不依赖动态反思或 Keepalive。它提供通用归档后关系/订正整合，`context()` 的 `sources` 是可直接回读的原始事件，`requestParts()` 区分规则与资料。本文涉及派生 MIND 证据ID、动态状态或 `CompanionRuntime` 的部分属于另选扩展；基础接线见[Agent 说明](AGENT_SETUP.md)。

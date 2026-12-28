@@ -14,7 +14,7 @@ license: MIT
 - 搭建、接线、迁移或验证：再读[工程与复现流程](references/implementation.md)。
 - 对外打包、开源、更新版本：再读[脱敏与发布](references/publication.md)。没有发布授权时，完成本地可审阅产物，不自动推送。
 
-这些引用随 skill 分发，可单独安装。需要可运行基线时，可另取[公开基础参考工程](https://github.com/birdisleeee/companion-ai-self-awareness-memory/tree/v0.1.0)，也可以用采用者自己的语言、存储和调度实现相同约定；不是必须复制某套部署。
+这些引用随 skill 分发，可单独安装。需要可运行基线时，可另取[公开基础参考工程](https://github.com/birdisleeee/companion-ai-self-awareness-memory/tree/v0.3.0)，也可以用采用者自己的语言、存储和调度实现相同约定；不是必须复制某套部署。
 
 ## 先确定真实边界
 
@@ -29,6 +29,12 @@ license: MIT
 - 仅有协议、模板或后续选项。
 
 无法核实的状态明确留空，不能从本地缺少文件推断远端没有能力。
+
+## 现成插件与 self
+
+已有 Hermes 的单人专属 profile 可从 [版本发布页](https://github.com/birdisleeee/companion-ai-self-awareness-memory/releases/tag/v0.3.0) 取插件。其他宿主可直接接入 MemoryService 或私有 stdio。每个身份从空库开始，区分来源、当时的自身记录和当前成长档案。
+
+经历巩固可以不写档案，可以在有自身来源的 self 或经历上附 `profile_write` 直接保存表达，也可附 `profile_review: true` 交给后续比较。每篇最多选一种。保留历史，只撤下失去依据的认识。核对下次请求确实读到了有依据的当前版本，尤其检查换窗、来源撤回、手改冲突和中断恢复。月度回顾可选，空库不生成设定。
 
 ## 基础架构
 

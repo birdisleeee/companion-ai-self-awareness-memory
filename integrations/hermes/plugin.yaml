@@ -1,0 +1,13 @@
+name: companion-memory
+version: "0.3.0"
+description: "Source-backed long-term memory formation, maintenance and derived self-profiles for an existing Hermes agent."
+license: MIT
+homepage: https://github.com/birdisleeee/companion-ai-self-awareness-memory
+tags: [memory, long-term-memory, companion-ai, rag, provenance]
+provides_tools:
+  - companion_memory_search
+  - companion_memory_source
+  - companion_memory_browse
+provides_hooks:
+  - pre_llm_call
+  - post_llm_call

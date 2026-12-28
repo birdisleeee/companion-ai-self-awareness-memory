@@ -4,6 +4,8 @@
 
 公开工程分享机制和结构，真实运行资料由采用者单独保管。两者必须在目录、版本控制和分发产物上分离。
 
+默认一主体一私有实例。库所属主体、资料涉及对象、作者与视角、读取者分别绑定，见[主体归属约定](MEMORY_SUBJECTS.md)。共享某份资料不转移其亲历和感受归属，也不开放整座私有库。当前单作用域存储不等于完整多Agent访问控制；细分映射与共享需适配和验收。
+
 ### 什么可以进入工程
 
 - 机制代码、接口、文档与默认策略。
@@ -49,6 +51,8 @@
 ## English
 
 This project shares mechanisms and structure. Adopters keep real runtime information separately. Maintain that separation in directories, version control, and distributed artifacts.
+
+Use one private instance per owning agent by default. Ownership, subjects, authorship, viewpoint and readership are distinct; see [memory subjects](MEMORY_SUBJECTS.md). Sharing a record neither transfers its first-person experience nor grants access to the whole private repository. The current single-scope store is not a complete multi-agent authorization system; detailed mapping and sharing require adapter implementation and acceptance tests.
 
 ### What belongs in the project
 

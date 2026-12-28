@@ -11,7 +11,7 @@
 | **[Mem0](https://github.com/mem0ai/mem0)** · [官方机制说明](https://docs.mem0.ai/core-concepts/how-it-works) | 对话中提取持久信息；写入与查询分开；按用户、主体或会话限定资料范围；通过显式操作维护记忆 | [记忆流水线](MEMORY_PIPELINE.md)区分候选与正式记忆，[来源协议](SOURCE_PROVENANCE.md)保留原话身份，[记忆服务](MEMORY_SERVICES.md)说明查询和请求加载。采用 Mem0 时可由宿主映射这些约定；本仓库没有内置 Mem0 适配器。 |
 | **[Letta](https://github.com/letta-ai/letta)** · [记忆与后台整理](https://docs.letta.com/configuration/memory) · [MemGPT 论文](https://arxiv.org/abs/2310.08560) | 分层管理有限上下文与长期资料；主体维护可持久化记忆；后台回顾与整理。Letta 的具体接口随版本演进 | [MIND](MIND_LOOP.md)区分稳定工作背景、动态状态和长期资料，并验证写回后下轮使用。参考内核通过已有 Agent 的回调完成判断，不要求迁移到 Letta 的运行环境。 |
 | **[Graphiti](https://github.com/getzep/graphiti)** · [官方架构说明](https://www.getzep.com/platform/graphiti/) | 带时间的实体与关系；保留事实有效期及历史；结合向量、全文和图遍历找回上下文 | [资料库](MEMORY_REPOSITORY.md)和[事实判断](FACT_ASSESSMENT.md)区分历史变化与旧理解错误；关系带来源和时间。图谱是可选检索后端，当前参考内核没有图数据库或 Graphiti 集成。 |
-| **[Cognee](https://github.com/topoteretes/cognee)** · [官方核心概念](https://docs.cognee.ai/core-concepts/overview) | 把数据处理组织成任务与流水线；结合关系、向量和图存储；为长期资料提供记忆与检索入口 | [归档后知识整合](POST_ARCHIVAL_INTEGRATION.md)说明已提交资料如何接续、查旧、判断和分项保存；[检索协议](MEMORY_SERVICES.md)允许替换后端。宿主可自行采用 Cognee；本工程没有附带其服务或数据。 |
+| **[Cognee](https://github.com/topoteretes/cognee)** · [官方核心概念](https://docs.cognee.ai/core-concepts/overview) | 把数据处理组织成任务与流水线；结合关系、向量和图存储；为长期资料提供记忆与检索入口 | [知识整合](POST_ARCHIVAL_INTEGRATION.md)说明已提交资料如何接续、查旧、判断和分项保存；[检索协议](MEMORY_SERVICES.md)允许替换后端。宿主可自行采用 Cognee；本工程没有附带其服务或数据。 |
 
 表中的对应关系是架构层面对照，不表示代码来源、算法等价或性能对比。各项目的开源版本与托管服务能力应分别确认。
 

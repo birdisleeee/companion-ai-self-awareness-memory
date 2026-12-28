@@ -2,21 +2,40 @@
 
 ## 中文
 
-**让陪伴型 AI 不只记得过去，也能延续自己的关注、修订理解，并在以后的真实交流中再次使用。**
+给自己搭建的陪伴型 Agent 加一份能延续的记忆。已有的 Agent 负责交谈和判断，这个组件把**原话、经历、自己的感受和后来形成的认识**联系起来。安装时档案为空，之后由 Agent 选择想记住的事。
 
-> **这是陪伴型 Agent 的一块长期记忆拼图，不是一整套开箱即用的 Agent 架构。**
->
-> 适合想自己设计、搭建 Agent 的人，也适合给已有 Agent 增加记忆能力。你可以借鉴机制、按自己的方式实现，或复用参考代码；完整 Agent 的交互入口、模型调用、工具执行、产品界面与部署，由你自行选择和组合。
+**[下载 Hermes 插件 v0.3.0](https://github.com/birdisleeee/companion-ai-self-awareness-memory/releases/download/v0.3.0/companion-memory-v0.3.0.zip)** · [安装与配置](integrations/hermes/README.md) · [兼容性与验收](HERMES_PLUGIN_ACCEPTANCE.md) · [架构导读](GUIDE.md)
 
-本仓库分享的是**可独立采用的长期记忆架构与可运行参考工程**。它把稳定身份背景、长期记忆与知识库、记忆形成、归档后知识整合、检索与实际加载、MIND 读取指南连接起来；采用者自行搭建或沿用自己的 Agent 系统。想自己实现这块记忆能力，可先读[架构导读](GUIDE.md)；准备接入参考代码的开发者或独立 Agent，从**[配置与接线说明](AGENT_SETUP.md)**开始。默认入口是 **`MemoryRuntime`（`memory-runtime.mjs`）**，基础记忆运行器不需要消息通道或此前对话背景。
+### 选一种使用方式
 
-**架构来源：** 这套记忆方案最初在基于 [Hermes Agent](https://github.com/NousResearch/hermes-agent) 的陪伴型 Agent 系统中设计和实践。公开版从这项实践中提炼机制、空模板与独立参考工程；它是在 Hermes Agent 上搭建的记忆方案，不是以 Hermes Agent 官方内置功能的名义发布。
+| 已有的环境 | 从哪里开始 |
+| --- | --- |
+| 已有可用的 Hermes Agent 和 Node.js 20+ | 解压上方 ZIP，把整个 `companion-memory` 目录放进目标 profile 的 `plugins/`。在同一 profile 运行 `hermes plugins enable companion-memory`，按宿主提示重载，在新会话输入 `/companion-memory status` |
+| 自己开发的 Agent | Node.js 嵌入 [MemoryService](SERVICE_SETUP.md)。Python 等其他语言可用同一服务的私有进程管道，接入已有的主体身份、来源、判断、请求和调度 |
+| 先看原理或让独立 Agent 搭建 | 在源码根目录运行 `npm run example:self`，用合成资料走完保存、订正、进程重启和读回。另见[配置说明书](AGENT_SETUP.md)和[搭建技能](skills/build-agent-memory/SKILL.md) |
 
-**不在 Hermes Agent 上也能采用。** 本仓库的 Node.js 参考内核不依赖 Hermes 运行库。其他宿主接好双方原始消息的编号、角色与时间、结构化任务判断、记忆的实际上下文加载和持久调度，就可以按同一协议接入记忆闭环。Node.js 宿主可嵌入参考内核；其他语言可按协议实现，或自行桥接 Node 内核。跨框架复用需要适配这些接口，不表示所有框架都已有即插即用的适配器。
+Hermes 插件随包提供内核和四类任务的接线，沿用宿主模型与凭据。请使用专属的私人 profile，同一 profile 内的会话会共用长期记忆。不同使用者需要隔离时，分别安装到独立 profile。其他框架需要自己的适配器。项目采用 MIT 许可证，提供记忆这一个组件，聊天界面、模型和消息通道由已有 Agent 提供。
 
-**复现目标是机制与联动。** 可以运行本仓库的参考内核，也可以依据输入、输出、来源、状态和恢复约定，用自己的语言、存储、检索服务和任务系统实现相同闭环。按需展开领域适配，无需复制某个特定部署的文件路径、平台或程序组合。
+### 一段经历怎样影响下一次选择
 
-**先明确交付范围：** 下载即可运行离线机制示例；接到已有 Agent 需要映射其 `runTask`、消息记录、请求加载和调度。支持本地打包安装，未发布 npm 注册表包；其他语言可复用协议和模板，未提供原生 Python 实现。详见[分发与接线](AGENT_SETUP.md#分发与语言选择)。
+```text
+实际交流和自身活动 → 增量提取 → 暂存候选
+                                  ↓
+                    经历巩固，回看双方原文
+                     ├─ 跳过，或只留下经历与感受
+                     ├─ 已想清楚，自己写一条成长档案
+                     └─ 有疑问或反例，标记给主体档案综合
+                                  ↓
+           知识整合核对新旧依据，保留当时原文和后续修订
+                                  ↓
+        下次请求读回当前有效认识、近期经历入口和相关记忆
+```
+
+**写过什么、现在怎么看自己、接下来怎么做**是三件事。[self 记录](SELF_MEMORY.md)保留当时视角。[成长档案](AGENT_SELF_PROFILE.md)保留当前的倾向、适用条件、变化和疑问。SOUL 提供稳定身份，MIND 引导回读。新证据只让相关认识暂停使用，其他有效条目照常读回。当前档案可以影响选择，不授予工具权限。
+
+[统一记忆服务](UNIFIED_MEMORY_SERVICE.md)管理来源、调度、保存和恢复，四阶段各有检查点。档案综合由材料触发，直接写入无需再调用一次模型。可选月度回顾默认关闭。Keepalive、主动联系、兴趣和混合向量检索各自独立。随包检索使用词法匹配。既有资料库迁移及个性化业务记录需要另接来源。
+
+这套方法起源于基于 [Hermes Agent](https://github.com/NousResearch/hermes-agent) 的陪伴型 Agent 实践。本项目为独立社区实现。公开内容包括机制、空白模板和从零构造的测试，个人数据保存在源码之外。
 
 **效果单独验证：** [语义评测](EVALUATION.md)提供三轮合成来源、15 题标准答案、实际模型适配入口及逐题证据评分；另有[实际模型测验记录](EVALUATION_RESULTS.md)。`npm run evaluate` 无适配器时只报告 `not_run`；程序测试通过不等于真实模型的理解已通过，也不构成优于其他架构的结论。
 
@@ -37,7 +56,7 @@
                            ↓
              完整回读、自主选材、经历与感受归档
                            ↓
-             长期记忆与知识库 → 归档后知识整合
+             长期记忆与知识库 → 知识整合
                            ↓
           MIND 指引按需检索、核对原文与实际加载
                            ↓
@@ -59,7 +78,7 @@
 | SOUL / USER / MEMORY / MIND | 稳定身份、用户背景、少量便签、心智工作规则各自分开 |
 | 长期记忆与知识库 | 保存人物对象、经历感受、偏好、项目、知识、方法和经验；带来源与时间 |
 | 记忆流水线 | 候选提取与暂存、完整双方原文回读、自主补记、分类保存与恢复 |
-| 归档后知识整合 | 接收已保存资料，查旧、比较变化与误记，按分项保存并续做；由宿主适配 |
+| 知识整合 | 接收已保存资料，查旧、比较变化与误记，按分项保存并续做；由宿主适配 |
 | 找回与实际加载 | 主动查询与可选自动联想共用资料来源；保留原文位置、时间性质、版本与继续阅读入口 |
 | MIND 读取指南 | 稳定工作规则与资料导航，由宿主加载；整理结果保存到长期资料与对应账目 |
 | 主动陪伴循环（链外选配） | 提供额外唤醒或联系；不承担记忆整理，不是基础链依赖 |
@@ -82,7 +101,7 @@
 - **可运行快照：** `memory-state.json` 保存通用记忆与来源账目，分类 Markdown 是可重建视图。
 - **文件卡片蓝图：** [目录协议](templates/repository-layout.json)和[空白资料卡](templates/repository-card.md)供已有文件工具或领域适配器采用。通用运行器不会据此自动建立完整实体图谱、领域合并规则或业务目录。
 
-工程协议另行展开[消息编号与原文追溯](SOURCE_PROVENANCE.md)、[事实与证据判断](FACT_ASSESSMENT.md)、[归档后知识整合](POST_ARCHIVAL_INTEGRATION.md)。每份协议区分现有代码和宿主扩展；逐句引文、领域订正和下游整合不会因阅读文档自动成为运行器功能。
+工程协议另行展开[消息编号与原文追溯](SOURCE_PROVENANCE.md)、[事实与证据判断](FACT_ASSESSMENT.md)、[知识整合](POST_ARCHIVAL_INTEGRATION.md)。每份协议区分现有代码和宿主扩展；逐句引文、领域订正和下游整合不会因阅读文档自动成为运行器功能。
 
 ### 自行实现或接入记忆模块
 
@@ -119,7 +138,7 @@ npm run verify
 | 看提取、暂存、回读和入库 | [记忆流水线](MEMORY_PIPELINE.md) |
 | 看每条消息的编号、原文和精确引用 | [消息与来源协议](SOURCE_PROVENANCE.md) |
 | 看事实怎样判定，矛盾和订正怎样处理 | [事实判断协议](FACT_ASSESSMENT.md) |
-| 接入归档后的旧资料整理和关系维护 | [归档后知识整合协议](POST_ARCHIVAL_INTEGRATION.md) |
+| 接入归档后的旧资料整理和关系维护 | [知识整合协议](POST_ARCHIVAL_INTEGRATION.md) |
 | 看查找、预取、缓存与上下文 | [记忆服务](MEMORY_SERVICES.md) |
 | 看 BM25＋语义向量、常驻 worker 与增量索引 | [混合记忆检索引擎](HYBRID_RETRIEVAL.md) |
 | 选装回复前自动想起旧资料的 DLC | [自动联想记忆](ASSOCIATIVE_MEMORY.md)、[空配置](templates/associative-memory.json) |
@@ -128,6 +147,8 @@ npm run verify
 | 看兴趣怎样从真实探索形成 | [兴趣发展系统](INTEREST_DEVELOPMENT.md) |
 | 看调度、主动联系与可选扩展 | [任务调度](JOBS.md)、[模块选择](MODULE_SELECTION.md) |
 | 看代码接口、运行和验收 | [工程说明](ENGINEERING.md)、[验收](ACCEPTANCE.md) |
+| 安装插件和理解统一服务 | [统一记忆服务](UNIFIED_MEMORY_SERVICE.md)、[插件化路线](PLUGIN_ROADMAP.md) |
+| 看从经历形成自己的档案 | [主体派生档案](AGENT_SELF_PROFILE.md)、[空模板](templates/agent-self-profile.md) |
 | 查功能名称和研究参照 | [术语说明](TERMINOLOGY.md) |
 
 ### 架构参考
@@ -138,19 +159,17 @@ npm run verify
 
 ## English
 
-**Help a companion AI remember its experiences, sustain its own concerns, revise its understanding, and use those memories in later interactions.**
+Add lasting memory to an agent you already run. The host supplies conversation, identity and judgment. This component connects original sources, experiences, first-person interpretations and later corrections. Each profile starts empty.
 
-> **This is one piece of a companion agent: a reusable long-term memory architecture, not an entire agent framework that runs out of the box.**
->
-> It is for people designing and building their own agent, as well as those adding memory to an existing one. Adopt the mechanisms, implement them your way, or reuse the reference code. Choose and assemble the complete agent's interaction interface, model calls, tool execution, product UI, and deployment yourself.
+**[Download the Hermes plugin v0.3.0](https://github.com/birdisleeee/companion-ai-self-awareness-memory/releases/download/v0.3.0/companion-memory-v0.3.0.zip)** · [Installation](integrations/hermes/README.md) · [Tested scope](HERMES_PLUGIN_ACCEPTANCE.md) · [Architecture](GUIDE.md)
 
-This repository shares **a memory architecture and runnable reference implementation that you can adopt independently**. It connects stable identity background, a long-term repository, memory formation, post-archival integration, retrieval and request assembly, and MIND reading rules. Use it within an agent system you build yourself or already have. For your own implementation, start with the [architecture walkthrough](GUIDE.md); developers or independent agents embedding the reference code should start with [AGENT_SETUP](AGENT_SETUP.md). The default entrypoint is **MemoryRuntime in memory-runtime.mjs**; the memory-only runtime needs no messaging transport or prior conversation context.
+- **Hermes with Node.js 20+** — extract the ZIP under the intended private profile’s `plugins/`, run `hermes plugins enable companion-memory` there, reload as directed and check `/companion-memory status` in a new session. All four task adapters use the host model. Sessions in the same profile share memory. Give separate users separate profiles.
+- **Custom agents** — embed [MemoryService](SERVICE_SETUP.md) in Node or connect through its private stdio interface. Other hosts supply identity, source intake, judgments, request loading and scheduling.
+- **Architecture and examples** — run `npm run example:self` from the source tree, or follow [the independent agent guide](AGENT_SETUP.md) and [builder skill](skills/build-agent-memory/SKILL.md).
 
-**Origin:** this memory architecture was originally designed and used in a companion agent system built on [Hermes Agent](https://github.com/NousResearch/hermes-agent). The public project extracts reusable mechanisms, blank templates, and an independent reference implementation from that work. It shares a design built on Hermes Agent, rather than presenting it as an official built-in Hermes feature.
+[One service](UNIFIED_MEMORY_SERVICE.md) runs incremental extraction, episodic consolidation, knowledge integration and self-profile synthesis with separate checkpoints. After reading both sides, the agent can skip a candidate, retain an experience, author a profile entry directly, or flag material for comparison. Direct writing needs no second judgment. A correction suspends only affected claims. [Self records](SELF_MEMORY.md) preserve the original viewpoint. The [current profile](AGENT_SELF_PROFILE.md) can influence future choices within the host’s stable identity and permissions. MIND guides reading. Optional monthly review is off by default.
 
-**Hermes Agent is not required.** The Node.js reference core has no Hermes runtime dependency. Other hosts can implement the same contracts for original messages with stable IDs, roles and timestamps, structured task judgments, actual memory loading into requests, and durable scheduling. A Node.js host can embed the core; other languages can implement the contracts or provide their own bridge to Node. Portability requires these integration points to be adapted; it does not mean every framework already has a ready-made adapter.
-
-**Reproduce the mechanisms and their connections.** Run the reference core, or implement the same loop in your own language, storage, retrieval service, and scheduler using the input, output, provenance, state, and recovery contracts. Add domain adapters as needed; adopting the architecture does not require copying a particular deployment's paths, platforms, or program stack.
+This independent project grew out of a companion agent built on [Hermes Agent](https://github.com/NousResearch/hermes-agent). The MIT distribution includes mechanisms, blank templates and synthetic tests. Retrieval is lexical. Vector search, proactive contact, custom domain tools and existing-library imports are separate integrations.
 
 “Self-awareness” here means persistent self-modeling and behavioral continuity: remembering experiences, retaining questions of its own, forming revisable interpretations, and using them later. This is not scientific evidence of subjective consciousness.
 
@@ -203,7 +222,7 @@ Calendar memory, external calendar synchronization, and multi-agent sharing are 
 
 The default **MemoryRuntime** provides staged extraction, full archival, generic relationship/correction integration, lexical retrieval, request-part assembly, and three persistent memory scheduler lanes. [The reusable host bridge](example/existing-agent.mjs) maps one existing task runner to `extract / archive / integrate`. Domain merges and hybrid retrieval remain host integrations.
 
-**Delivery scope:** the offline example runs immediately. Integration requires the existing Agent's task runner, source recorder, actual request loading and scheduler. Local npm tarball installation is supported; there is no npm-registry release or native Python implementation. Other languages can reuse the contracts and templates. See [host setup](AGENT_SETUP.md).
+**Delivery scope:** the offline example runs immediately. The Hermes plugin supplies its host wiring; other agents need adapters for their existing task runner, source recorder, request loading and scheduler. Local npm tarball installation is supported, with no npm-registry release. The Python Hermes bridge reuses the Node core; it is not a separate native Python memory engine. Other languages can reuse the contracts and templates. See [host setup](AGENT_SETUP.md).
 
 **Measure semantics separately:** [the evaluation guide](EVALUATION.md) supplies three synthetic phases, 15 gold-answer probes, a real-model adapter interface and evidence-aware scoring; see the [recorded model measurement](EVALUATION_RESULTS.md) for methods and limits. `npm run evaluate` without an adapter reports `not_run`. Passing deterministic tests does not establish model understanding or superiority over other architectures.
 

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Persisted memory candidate",
-  "description": "Canonical candidate assigned by the memory pipeline. Callbacks return category, text, sourceRefs and epistemicStatus; identity, scope, lifecycle and digest are program-owned.",
+  "description": "Canonical candidate assigned by the memory pipeline. Callbacks return category, text, sourceRefs, epistemicStatus and optional selfKind; identity, scope, lifecycle and digest are program-owned.",
   "type": "object",
   "additionalProperties": false,
   "required": ["id", "category", "text", "sourceRefs", "epistemicStatus", "fingerprint", "batchId", "scope", "status", "createdAt"],
@@ -11,6 +11,7 @@
     "text": { "type": "string", "minLength": 1, "maxLength": 12000 },
     "sourceRefs": { "type": "array", "minItems": 1, "maxItems": 100, "uniqueItems": true, "items": { "$ref": "#/$defs/id" } },
     "epistemicStatus": { "enum": ["reported", "observed", "subjective", "inference"] },
+    "self": { "type": "object", "additionalProperties": false, "required": ["kind", "subjectRef", "authorRef"], "properties": { "kind": { "enum": ["preference", "stance", "change", "identity"] }, "subjectRef": { "$ref": "#/$defs/id" }, "authorRef": { "$ref": "#/$defs/id" } } },
     "fingerprint": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
     "batchId": { "$ref": "#/$defs/id" },
     "scope": { "$ref": "#/$defs/id" },

@@ -1,8 +1,22 @@
 # 给独立 Agent 的配置与接线说明
 
+新接入统一组件与服务时，从 [SERVICE_SETUP.md](SERVICE_SETUP.md) 开始：固定Agent/self、四阶段检查点、私有进程协议和未知结果恢复。下文保留底层兼容接线。For new unified integrations, start with the service guide; lower-level wiring remains available.
+
+当前推荐的最小采用是一个主要Agent及其[自身记忆入口](SELF_MEMORY.md)：自己的日记／活动也进入同一提取与巩固流程，self条目和跨经历派生档案分开。先运行 `npm run example:self`。多Agent协作不是启动前置条件。
+
+**交付定位：外部记忆库构建与治理。** Hermes 用户可先采用[目录插件](integrations/hermes/README.md)，无需自行编写四类判断回调，先核[兼容与验收范围](HERMES_PLUGIN_ACCEPTANCE.md)。下文是其他宿主或直接嵌入 `MemoryRuntime` 的接线说明；需要注册及主体档案时，采用[统一组件](COMPONENT_SETUP.md)。
+
+默认每个Agent绑定独立私有存储与固定作用域。主体实体入口和 `self`导航见[主体与视角](MEMORY_SUBJECTS.md)；注册参数属于 `MemoryComponent.connectAgent()`，不是 `MemoryRuntime` 构造器的新参数。不同Agent不要共用同一快照再仅靠正文中的自称区分“我”。
+
+统一组件托管多个主体时，首次接入与重连按[初始化协议](AGENT_ONBOARDING.md)路由到各自逻辑实例。组件可以创建最小人物卡与空self；基础 `MemoryRuntime` 保持单作用域行为。生成目录不代表真实来源、模型任务和请求加载已经接通。
+
 从这里开始即可，不需要了解任何原部署、角色或聊天历史。目标是在你已有的 Agent 中接入记忆积累机制，保留你自己的交互入口和认知能力。
 
 本方案最初在基于 Hermes Agent 的系统中设计和实践；来源框架与运行依赖分开。本仓库的 Node.js 参考内核不依赖 Hermes，也不要求采用者使用它。自行搭建或使用其他框架的 Agent，可沿下文接口接入；跨框架适配不等于现成插件，其他语言的实现边界见“分发与语言选择”。
+
+## 框架适配边界
+
+公共机制和权威数据契约由通用内核承担，框架差异放在适配器。接入另一个Agent框架时，映射可信主体身份、实际来源与编号、已有判断入口、请求资料装配和维护生命周期；保留同一套来源、记忆版本、主体档案与恢复规则。不要把Hermes的类、配置结构或钩子名称变成其他宿主必须实现的接口。当前Hermes桥是一个可复用案例，其他框架的现成适配器与兼容验收仍需分别补齐。
 
 需要搭建自己的实现、审查架构或整理可发布工程时，可另用[build-agent-memory skill](skills/build-agent-memory/SKILL.md)；仅接入本工程不要求先安装 skill。
 
@@ -49,7 +63,7 @@ npm run example
 | 已有 Node Agent | 导入宿主桥，接已有 `runTask`、来源记录、请求加载与调度 |
 | 本地 npm 安装 | 可用 `npm pack --ignore-scripts` 生成包，再在已有项目执行 `npm install /your-package.tgz`；在仓库外生成包并检查打包清单 |
 | 从 npm 注册表按包名安装 | 当前未发布；`private: true` 防止意外注册表发布，不禁止本地包安装 |
-| Python 等其他语言 | 复用机制、协议、模板与验收；JS 模块不能直接导入。可自行按协议实现，或在明确进程和错误边界下桥接 Node 内核；本仓未提供原生 Python 包或跨语言服务 |
+| Python 等其他语言 | Hermes已提供Python到Node的本地桥，其他Python宿主可参考其有界协议；未提供独立的原生Python记忆引擎或网络服务，JS模块不能直接导入Python |
 
 导入库不等于已接通认知和资料入口。采用者保留已有模型服务，实际接线后按[语义评测](EVALUATION.md)分别报告检索遗漏、错误确定、引用和整合类型；不可把示例替身当作自己的真实判断器。
 
