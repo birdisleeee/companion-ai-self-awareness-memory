@@ -65,7 +65,9 @@ export function startStdio({ admitInitialization, legacySingleAgent = false }) {
       }
       return { ids };
     }
-    if (method === 'context') return agent.requestParts(p.query ?? '', { limit: p.limit ?? 8 });
+    if (method === 'context') return agent.requestParts(p.query ?? '', { limit: p.limit ?? 8, semantic: p.semantic });
+    if (method === 'embedding_input') return agent.embeddingInput();
+    if (method === 'search') return agent.search(p.query, p.limit, p.semantic);
     if (method === 'browse') return agent.browse(p);
     if (method === 'self_memory') return agent.selfMemory(p.limit);
     if (method === 'record_own') {
@@ -76,6 +78,7 @@ export function startStdio({ admitInitialization, legacySingleAgent = false }) {
     if (method === 'source') return agent.readSource(p.id);
     if (method === 'revoke') return agent.revokeSource(p.id, p.at);
     if (method === 'status') return agent.status();
+    if (method === 'retry_invalid') return agent.retryInvalid(p.ticket, p.at);
     if (method === 'checkpoints') return agent.checkpoints();
     if (method === 'stage') return agent.runStage(p.stage, p.at);
     if (method === 'maintain') return agent.maintain(p.at);

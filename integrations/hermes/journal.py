@@ -75,6 +75,41 @@ class Journal:
         with self.db() as db:
             db.execute("INSERT OR REPLACE INTO settings VALUES (?,?)", (key, json.dumps(value)))
 
+    def hook_result(self, stage, reason=None):
+        """Only the latest failure and recovery time for each hook. No user data or exception text."""
+        with self.db() as db:
+            db.execute("BEGIN IMMEDIATE")
+            key = "hook_" + stage
+            row = db.execute("SELECT value FROM settings WHERE key=?", (key,)).fetchone()
+            last = json.loads(row[0]) if row else None
+            if reason:
+                last = {"reason": reason, "failedAt": now(), "recoveredAt": None}
+            elif last and not last["recoveredAt"]:
+                last["recoveredAt"] = now()
+            else:
+                return
+            db.execute("INSERT OR REPLACE INTO settings VALUES (?,?)", (key, json.dumps(last)))
+
+    def set_capture(self, enabled):
+        if type(enabled) is not bool:
+            raise ValueError("CAPTURE_BOOLEAN_REQUIRED")
+        self.set_setting("capture", enabled)
+
+    @staticmethod
+    def capture_enabled(db):
+        db.execute("BEGIN IMMEDIATE")
+        row = db.execute("SELECT value FROM settings WHERE key='capture'").fetchone()
+        return row is None or json.loads(row[0]) is True
+
+    def has_answer(self, issue):
+        ref = issue["id"]
+        if issue["task"] != "self_profile":
+            ref += ":" + ("whole" if issue["page"] is None else str(issue["page"]))
+            if issue["previousTicket"]:
+                ref += ":" + issue["previousTicket"]
+        with self.db() as db:
+            return bool(db.execute("SELECT 1 FROM tasks WHERE task=? AND job_ref=? AND state='answered'", (issue["task"], ref)).fetchone())
+
     def _event(self, db, session_id, turn_id, role, text, at):
         if not isinstance(text, str) or not text.strip():
             return
@@ -94,12 +129,16 @@ class Journal:
         if not isinstance(text, str) or not text.strip():
             return False  # image-only input is not invented as a text source
         with self.db() as db:
+            if not self.capture_enabled(db):
+                return False
             db.execute("INSERT OR IGNORE INTO turns VALUES (?,?)", (session_id, turn_id))
             self._event(db, session_id, turn_id, "user", text, at or now())
         return True
 
     def finish(self, session_id, turn_id, text, at=None):
         with self.db() as db:
+            if not self.capture_enabled(db):
+                return False
             if not db.execute("SELECT 1 FROM turns WHERE session_id=? AND turn_id=?", (session_id, turn_id)).fetchone():
                 return False
             self._event(db, session_id, turn_id, "assistant", text, at or now())
@@ -121,6 +160,8 @@ class Journal:
     def reserve_task(self, request):
         data = request["data"]
         reference = data.get("jobId") or (data["batchId"] + ":" + str(data.get("pageIndex", "whole")))
+        if data.get("repair"):
+            reference += ":" + data["repair"]["ticket"]
         identity = source_id(request["task"], reference, "judgment")
         # Retry wall-clock time is not a new source snapshot or a new judgment.
         payload = {**request, "data": {key: value for key, value in data.items() if key != "at"}}
@@ -133,6 +174,8 @@ class Journal:
                     raise ValueError("HOST_TASK_INPUT_CHANGED")
                 if row[1] != "abandoned":
                     return {"id": identity, "state": row[1], "token": row[2], "output": json.loads(row[3]) if row[3] else None}
+            if db.execute("SELECT 1 FROM tasks WHERE state IN ('unknown','inflight') LIMIT 1").fetchone():
+                raise RuntimeError("HOST_TASK_OUTCOME_UNKNOWN")
             token = uuid.uuid4().hex
             db.execute("INSERT OR REPLACE INTO tasks VALUES (?,?,?,?,?,?,?,?)",
                        (identity, request["task"], reference, fingerprint, "inflight", token, None, now()))
@@ -159,8 +202,12 @@ class Journal:
 
     def saved_profile(self, job_id):
         with self.db() as db:
-            row = db.execute("SELECT output FROM tasks WHERE task='self_profile' AND job_ref=? AND state='answered'", (job_id,)).fetchone()
-        return {"output": json.loads(row[0])} if row else None
+            row = db.execute("SELECT state,output FROM tasks WHERE task='self_profile' AND job_ref=? AND state IN ('answered','abandoned')", (job_id,)).fetchone()
+        if not row:
+            return None
+        if row[0] == "abandoned":
+            return {"status": "not_completed"}
+        return {"status": "completed", "output": json.loads(row[1])}
 
     def resolve_task(self, identity, status, receipt, output=None):
         if status not in {"completed", "not_completed"} or not isinstance(receipt, str) or not receipt.strip() or len(receipt) > 1000:

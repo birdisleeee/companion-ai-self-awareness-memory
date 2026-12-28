@@ -37,7 +37,7 @@ export class HostTaskStore {
   }
   async run(request, options, callback) {
     const { at, ...data } = request.data;
-    const jobRef = data.jobId ?? `${data.batchId}:${data.pageIndex ?? 0}`;
+    const jobRef = data.jobId ?? (data.batchId + ':' + (data.pageIndex ?? 0) + (data.repair ? ':' + data.repair.ticket : ''));
     check(typeof jobRef === 'string' && jobRef.length <= 320 && !jobRef.startsWith('undefined:'), 'TASK_CHECKPOINT_REQUIRED');
     const id = `task-${digest({ owner: this.owner, task: request.task, jobRef }).slice(0, 40)}`;
     const fingerprint = digest({ ...request, data }), token = crypto.randomUUID();

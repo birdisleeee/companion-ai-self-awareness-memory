@@ -118,6 +118,17 @@ memory:
                     system = format_system_prompt_sections(sections)
                     assert "MIND" in system
                     command = manager._plugin_commands["companion-memory"]["handler"]
+                    report = json.loads(command("doctor"))
+                    assert report["registered"]["command"] and len(report["registered"]["tools"]) == 3, report
+                    assert len(report["registered"]["hooks"]) == 2 and report["health"] == "ok", report
+                    assert not json.loads(command("capture-off"))["captureEnabled"]
+                    assert json.loads(command("capture-on"))["captureEnabled"]
+                    for turn, text, code in [("", "Synthetic missing turn", "HOST_TURN_ID_REQUIRED"),
+                                             ("synthetic-long", "x" * 40001, "HOST_SOURCE_BUDGET_EXCEEDED")]:
+                        manager.invoke_hook("pre_llm_call", session_id="synthetic-session", turn_id=turn, user_message=text, platform="cli")
+                        diagnostic = json.loads(command("doctor"))
+                        assert diagnostic["progress"]["sources"] == 0
+                        assert diagnostic["issues"][0]["reason"] == code, diagnostic
                     user = "合成验收：标本盒标签是蓝色。 synthetic-private-host"
                     assistant = "合成验收：我想留下这次标签讨论。 synthetic-private-host"
                     agent = types.SimpleNamespace(session_id="synthetic-session", model="synthetic-model", platform="cli",
@@ -133,8 +144,13 @@ memory:
                     result = json.loads(command("maintain"))
                     assert result["selfProfile"]["status"] == "complete", result
                     assert len(synthetic.calls) == 4
+                    assert json.loads(command("doctor"))["sourceHistory"]["incoming"]["recoveredAt"]
+                    manager.invoke_hook("pre_llm_call", session_id="synthetic-session", turn_id="synthetic-turn",
+                                        user_message="Synthetic conflicting content", platform="cli")
+                    assert json.loads(command("doctor"))["issues"][0]["reason"] == "HOST_SOURCE_ID_CONFLICT"
                     # Replay a host callback under the exact same identity: no new source.
                     manager.invoke_hook("pre_llm_call", session_id="synthetic-session", turn_id="synthetic-turn", user_message=user, platform="cli")
+                    assert json.loads(command("doctor"))["health"] == "ok"
                     second_user = "合成验收：回忆一下标本盒。"
                     context = _collect_pre_llm_call_context(agent, effective_task_id="synthetic-task-next", turn_id="synthetic-turn-next",
                         original_user_message=second_user, messages=[{"role": "user", "content": second_user}], conversation_history=[])

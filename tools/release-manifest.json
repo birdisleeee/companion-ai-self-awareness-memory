@@ -87,6 +87,7 @@
     "integrations/hermes/bridge.mjs",
     "integrations/hermes/journal.py",
     "integrations/hermes/manage.py",
+    "integrations/hermes/semantic.py",
     "integrations/hermes/plugin.yaml",
     "integrations/hermes/runtime.py",
     "integrations/hermes/test_plugin.py",

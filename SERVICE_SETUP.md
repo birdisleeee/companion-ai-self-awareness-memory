@@ -80,6 +80,8 @@ await agent.runDue(); // 宿主已有调度器调用；导入模块不启动定�
 
 生成超时、断开或进程中断时，该阶段停在 `unknown / inflight`，不自动重问模型。已经保存的其他阶段成果保留。可信操作员查明原执行后调用 `reconcile_task`，传 `params.result = {taskId, status, output, receipt}`：`status`为 `completed`时须附原回答；只有确认旧请求没有完成且已停止，才用 `not_completed`允许后续新尝试。`receipt`为非空审计凭据。来源变更、格式错误和保存校验仍由原核心拒绝，冻结回答不是绕过校验的许可。
 
+**已答但未通过校验。** `agent.status().issues` 会列出失败阶段、批次、错误码和可用的 `ticket`。已持久保存且确认不合格的模型结果可由可信操作员调用 `agent.retryInvalid(ticket)`，私有管道对应 `retry_invalid`。这会授权一次新的判断，下一轮照常验证原始依据。旧回答和审计记录保留，过期票据失效。宿主管理回执时，必须额外核实原任务已有确切回答，仍有未知任务时不要重判。操作员接口不可注册为模型工具。纯检索用 `search`，未命中返回空数组。浏览档案或近期经历用 `browse`。
+
 服务复用原批次的重试等待和次数上限；对账成功不表示立刻越过旧租约或已满的上限。原提取／巩固批次确需重新开放时，由可信宿主先核实未有执行，再沿原 `pipeline.retryBatch`能力处理。不能反复重建身份绕过限制。
 
 默认最多1000份交付记录，每份回答最多1000000字符；到上限停住，不暗删凭据。主体档案仍有100条记忆／1000条来源／200000字符的小库输入预算。大库需要覆盖分片和归档策略。此处不声明已经适配任意规模。
@@ -88,7 +90,7 @@ await agent.runDue(); // 宿主已有调度器调用；导入模块不启动定�
 
 ### 接已有外部库
 
-当前可运行后端是原通用JSON快照与轻量词法检索。私有管道让其他语言复用同一核心；它不自动把现有文件库、工具事件、混合检索器或领域保存器变成该快照。现用系统采用时，须明确这些权威点及适配边界，保留原文实际交付、分类、感受和保存回读，不能用样例后端覆盖成熟能力。参见[统一架构](UNIFIED_MEMORY_SERVICE.md)。
+随包后端采用 JSON 快照和 BM25 检索。Hermes 可选在本机生成近期记忆的向量排序。私有管道让其他语言复用同一核心；它不自动把现有文件库、工具事件、混合检索器或领域保存器变成该快照。现用系统采用时，须明确这些权威点及适配边界，保留原文实际交付、分类、感受和保存回读，不能用样例后端覆盖成熟能力。参见[统一架构](UNIFIED_MEMORY_SERVICE.md)。
 
 ## English
 
@@ -97,6 +99,8 @@ await agent.runDue(); // 宿主已有调度器调用；导入模块不启动定�
 Embed `memory-service.mjs` in Node, or launch `service/stdio.mjs --config <private external file>` from another language. Trusted configuration admits stable host/profile bindings; every owner has isolated sources, self, schedule and receipts. Existing entity references require trusted verification; newcomers start empty. The Hermes bridge uses this same service, with its existing Python receipt journal.
 
 The private pipe accepts JSON-line commands and emits bounded host-task requests. Return the same transport ID and owner key. No provider, network listener, remote authentication or message sender is installed. Treat this as a host-owned pipe, not a public multi-tenant endpoint. The host must execute structured judgments and actually load returned rules and memory data into its requests.
+
+A confirmed invalid model response can be reviewed using `status().issues`. A trusted operator may authorize one fresh judgment with `retryInvalid(ticket)` or the private `retry_invalid` command. Uncertain outcomes require reconciliation. Host-managed receipts require the host to check the original answered record before accepting any ticket. Never expose this operation as a model tool.
 
 Service-managed receipts freeze answers before publication and stop unknown outcomes for explicit reconciliation. Reuse saved answers; never regenerate merely because delivery failed. Trusted reconciliation requires a receipt and either the original completed answer or confirmation that the old request did not complete and has stopped. Existing retry waits/limits still apply. Capacity exhaustion stops work rather than silently deleting receipts.
 

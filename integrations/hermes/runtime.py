@@ -10,7 +10,8 @@ import subprocess
 import threading
 import time
 
-from .journal import Journal
+from .journal import Journal, now
+from .semantic import LocalRanker
 
 
 class Bridge:
@@ -119,6 +120,7 @@ class Runtime:
         self.home = Path(home).absolute()
         self.ctx = ctx
         self.spawn = spawn
+        self.ranker = LocalRanker(ctx)
         self.directory = self.home / "companion-memory"
         plugin_directory = Path(__file__).resolve().parent
         core_directory = plugin_directory / "core" if (plugin_directory / "core").is_dir() else plugin_directory.parents[1]
@@ -148,6 +150,18 @@ class Runtime:
         self.worker = None
         self.last_error = None
         self.guide_status = "not_requested"
+        if spawn is not None:
+            self.journal.set_setting("host_auto", ctx.get_config("auto_maintenance", True))
+
+    def hook_result(self, stage, error=None):
+        known = {"HOST_SOURCE_BUDGET_EXCEEDED", "HOST_TURN_ID_REQUIRED", "HOST_SOURCE_ID_CONFLICT"}
+        fallback = "SOURCE_OR_RECALL_FAILED" if stage == "incoming" else "SOURCE_FLUSH_FAILED"
+        reason = None if error is None else str(error) if isinstance(error, ValueError) and str(error) in known else fallback
+        try:
+            self.journal.hook_result(stage, reason)
+        except Exception:
+            # The chat must also survive an unavailable diagnostic store.
+            self.last_error = "HOOK_STATUS_UNAVAILABLE"
 
     def _task(self, request):
         request = {**request, "instructions": dict(request["instructions"])}
@@ -172,6 +186,10 @@ class Runtime:
 
     def _judge(self, request):
         instructions = dict(request["instructions"])
+        if request["data"].get("repair"):
+            instructions["revision"] = ("A previous output failed validation with " +
+                                        request["data"]["repair"]["rejectedBecause"] +
+                                        ". Review the original evidence and follow all output constraints.")
         result = self.ctx.llm.complete_structured(
             system_prompt=json.dumps(instructions, ensure_ascii=False) +
             "\nTransport format: return an object with exactly one key, result. Its value follows the task contract above.",
@@ -218,7 +236,7 @@ class Runtime:
 
     def recall(self, query):
         self.flush()
-        parts = self._bridge().call("context", {"query": query, "limit": 8}, timeout=15)
+        parts = self._lookup("context", query)
         data = parts["memoryData"]
         # Raw recent conversation is already held by Hermes; do not repeat it as recall.
         data.pop("recentEvents", None)
@@ -273,12 +291,21 @@ class Runtime:
             if unresolved:
                 return {"status": "outcome_unknown", "tasks": unresolved}
             bridge = self._bridge(worker=True)
-            job = bridge.call("status", timeout=15)["profileJob"]
+            status = bridge.call("status", timeout=15)
+            blocker = next((x for x in status["issues"] if x.get("ticket") and x["task"] != "self_profile"), None)
+            if blocker:
+                return {"status": "needs_review", blocker["task"]: {"status": "needs_review", "issue": blocker}}
+            job = status["profileJob"]
             if job and job["status"] in {"inflight", "unknown"}:
                 saved = self.journal.saved_profile(job["id"])
-                if saved:
-                    bridge.call("reconcile", {"result": {"jobId": job["id"], "status": "completed", "output": saved["output"], "receipt": "Durably saved host answer recovered with the original job ID"}}, timeout=15)
-            return bridge.call("due" if due else "maintain", {"at": at} if at else {}, timeout=max(360, self.task_timeout * 4 + 60))
+                if not saved:
+                    return {"status": "outcome_unknown", "jobId": job["id"]}
+                bridge.call("reconcile", {"result": {"jobId": job["id"], **saved,
+                            "receipt": "Recovered durable host decision for original job ID"}}, timeout=15)
+            result = bridge.call("due" if due else "maintain", {"at": at} if at else {}, timeout=max(360, self.task_timeout * 4 + 60))
+            self.journal.set_setting("last_maintenance", {"checkedAt": now(), "mode": "due" if due else "manual"})
+            self.last_error = None
+            return result
         finally:
             self.maintenance_lock.release()
 
@@ -297,18 +324,107 @@ class Runtime:
             self.worker.start()
 
     def status(self):
-        return {"core": self._bridge().call("status", timeout=15), "pendingSources": self.journal.pending_count(),
-                "guideStatus": self.guide_status,
-                "paused": self.journal.setting("paused", False), "maintenanceError": self.last_error,
-                "unresolvedTasks": self.journal.unresolved_tasks(),
-                "automaticMaintenance": self.ctx.get_config("auto_maintenance", True) is True}
+        core = self._bridge().call("status", timeout=15)
+        unknown = self.journal.unresolved_tasks()
+        issues = core.pop("issues", [])
+        for issue in issues:
+            if unknown or ("ticket" in issue and not self.journal.has_answer(issue)):
+                issue.pop("ticket", None)
+        if core["profileViewConflict"]:
+            issues.append({"stage": "self_profile_synthesis", "reason": "profile_view_conflict"})
+        if self.guide_status == "budget_exceeded":
+            issues.append({"stage": "rules", "reason": "MIND_GUIDE_BUDGET_EXCEEDED"})
+        job = core.get("profileJob")
+        waiting = bool(unknown or (job and job["status"] in {"unknown", "inflight"}))
+        paused = self.journal.setting("paused", False)
+        offline = self.spawn is None
+        automatic = self.journal.setting("host_auto") if offline else self.ctx.get_config("auto_maintenance", True)
+        hooks = {stage: self.journal.setting("hook_" + stage) for stage in ("incoming", "outgoing")}
+        current = [{"stage": stage, **row} for stage, row in hooks.items() if row and not row["recoveredAt"]]
+        diagnosis = ("outcome_unknown" if waiting else "needs_review" if issues else
+                     "error" if current or self.last_error else "paused" if paused else "ok")
+        last_context = self.journal.setting("last_context")
+        return {"health": diagnosis, "issues": issues + current, "unresolvedTasks": unknown,
+                "sourceHistory": hooks,
+                "progress": {"sources": core["counts"]["sources"], "savedMemories": core["counts"]["activeMemories"],
+                             "experiences": core["counts"]["experiences"], "selfRecords": core["selfMemoryRecords"],
+                             "profileVersion": core["profileVersion"],
+                             "lastContextPrepared": last_context, "requestLoading": core["requestLoading"]},
+                "retrieval": None if offline else self.ranker.status,
+                "maintenanceError": ("CHECK_PROVIDER_RECEIPT" if waiting else issues[0]["reason"] if issues else self.last_error),
+                "captureEnabled": self.journal.setting("capture", True), "paused": paused,
+                "automaticMaintenance": automatic, "configurationSource": "last_loaded" if offline else "current_host",
+                "workerRunning": None if offline else bool(self.worker and self.worker.is_alive()),
+                "pendingSources": self.journal.pending_count(), "guideStatus": self.guide_status,
+                "lastContextPrepared": last_context,
+                "lastMaintenance": self.journal.setting("last_maintenance"),
+                "core": core}
+
+    def doctor(self):
+        info = self.status()
+        if info["health"] == "outcome_unknown":
+            action = "先按任务编号向提供方查证结果，再用 manage.py reconcile 对账。不要重新生成。"
+        elif any("ticket" in i for i in info["issues"]):
+            action = "检查对应阶段与错误码，修正原因。用本地 manage.py retry-invalid 确认一次重新判断，再运行 maintain。"
+        elif info["issues"] and info["issues"][0]["stage"] in {"incoming", "outgoing"}:
+            action = {"HOST_TURN_ID_REQUIRED": "缺少稳定会话或轮次编号。核对宿主的回调参数。",
+                      "HOST_SOURCE_BUDGET_EXCEEDED": "单条来源超过 40000 字，未保存。请保留原会话并按来源协议分段。",
+                      "HOST_SOURCE_ID_CONFLICT": "同一来源编号对应不同内容，已保留原文。核对宿主编号与订正流程。"
+                      }.get(info["issues"][0]["reason"], "核对原会话、磁盘、来源队列与召回状态。")
+        elif info["issues"] or info["maintenanceError"]:
+            action = "检查错误码、检查点、档案冲突和运行目录。保留来源与回执。"
+        elif info["paused"]:
+            action = "整理已暂停。resume 仅恢复整理。"
+        elif not info["captureEnabled"]:
+            action = "新消息采集已关闭。capture-on 仅恢复今后的采集。"
+        elif (info["retrieval"] or {}).get("semantic") == "fallback":
+            action = "嵌入服务暂不可用，已使用 BM25。检查本机服务和模型配置。"
+        elif not info["core"]["counts"]["sources"]:
+            action = "请在此专属配置内开始一次测试对话，再查看来源计数。"
+        else:
+            action = "按需运行 maintain，换窗后展开已保存经历并核对来源。"
+        return {"nextAction": action, **info}
+
+    def retry_invalid(self, ticket):
+        with self.maintenance_lock:
+            info = self.status()
+            if not ticket or info["health"] != "needs_review" or not any(i.get("ticket") == ticket for i in info["issues"]):
+                raise ValueError("REPAIR_TICKET_UNAVAILABLE")
+            return self._bridge().call("retry_invalid", {"ticket": ticket}, timeout=15)
+
+    def revoke(self, identity):
+        with self.maintenance_lock:
+            if not isinstance(identity, str) or not identity:
+                raise ValueError("SOURCE_ID_REQUIRED")
+            return self._bridge().call("revoke", {"id": identity}, timeout=15)
+
+    def search(self, query):
+        if not isinstance(query, str) or not query.strip() or len(query) > 2000:
+            raise ValueError("INVALID_QUERY")
+        return self._lookup("search", query)
+
+    def _lookup(self, method, query):
+        bridge = self._bridge()
+        semantic = self.ranker.rank(query, bridge, self.journal.setting("capture", True))
+        return bridge.call(method, {"query": query, "limit": 8, "semantic": semantic}, timeout=15)
 
     def reconcile(self, result, at=None):
         if "taskId" not in result and "jobId" in result:
             match = next((row for row in self.journal.unresolved_tasks() if row["task"] == "self_profile" and row["jobRef"] == result["jobId"]), None)
             if match:
                 result = {**result, "taskId": match["id"]}
+        if result.get("status") == "completed" and "output" not in result:
+            raise ValueError("MISSING_PROVIDER_OUTPUT")
         if "taskId" in result:
+            entry = next((row for row in self.journal.unresolved_tasks() if row["id"] == result["taskId"]), None)
+            if not entry:
+                raise ValueError("HOST_TASK_NOT_UNRESOLVED")
+            if entry["task"] == "self_profile":
+                if result.get("jobId", entry["jobRef"]) != entry["jobRef"]:
+                    raise ValueError("PROFILE_JOB_MISMATCH")
+                result = {**result, "jobId": entry["jobRef"]}
+            elif "jobId" in result:
+                raise ValueError("PROFILE_JOB_MISMATCH")
             self.journal.resolve_task(result["taskId"], result["status"], result["receipt"], result.get("output"))
             if "jobId" not in result:
                 return {"status": "reconciled"}

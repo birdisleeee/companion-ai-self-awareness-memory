@@ -1,5 +1,5 @@
 name: companion-memory
-version: "0.3.0"
+version: "0.3.1"
 description: "Source-backed long-term memory formation, maintenance and derived self-profiles for an existing Hermes agent."
 license: MIT
 homepage: https://github.com/birdisleeee/companion-ai-self-awareness-memory

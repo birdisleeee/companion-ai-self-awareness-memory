@@ -4,17 +4,19 @@
 
 给自己搭建的陪伴型 Agent 加一份能延续的记忆。已有的 Agent 负责交谈和判断，这个组件把**原话、经历、自己的感受和后来形成的认识**联系起来。安装时档案为空，之后由 Agent 选择想记住的事。
 
-**[下载 Hermes 插件 v0.3.0](https://github.com/birdisleeee/companion-ai-self-awareness-memory/releases/download/v0.3.0/companion-memory-v0.3.0.zip)** · [安装与配置](integrations/hermes/README.md) · [兼容性与验收](HERMES_PLUGIN_ACCEPTANCE.md) · [架构导读](GUIDE.md)
+**[下载 Hermes 插件](https://github.com/birdisleeee/companion-ai-self-awareness-memory/releases)** · [安装与配置](integrations/hermes/README.md) · [兼容性与验收](HERMES_PLUGIN_ACCEPTANCE.md) · [架构导读](GUIDE.md)
 
 ### 选一种使用方式
 
 | 已有的环境 | 从哪里开始 |
 | --- | --- |
-| 已有可用的 Hermes Agent 和 Node.js 20+ | 解压上方 ZIP，把整个 `companion-memory` 目录放进目标 profile 的 `plugins/`。在同一 profile 运行 `hermes plugins enable companion-memory`，按宿主提示重载，在新会话输入 `/companion-memory status` |
+| 已有可用的 Hermes Agent 和 Node.js 20+ | 解压同版 ZIP，用 Hermes 的 Python 执行 `python -B companion-memory/manage.py preflight`。通过后把整个 `companion-memory` 目录放进目标 profile 的 `plugins/`。在同一 profile 运行 `hermes plugins enable companion-memory`，按宿主提示重载，在新会话输入 `/companion-memory doctor` |
 | 自己开发的 Agent | Node.js 嵌入 [MemoryService](SERVICE_SETUP.md)。Python 等其他语言可用同一服务的私有进程管道，接入已有的主体身份、来源、判断、请求和调度 |
 | 先看原理或让独立 Agent 搭建 | 在源码根目录运行 `npm run example:self`，用合成资料走完保存、订正、进程重启和读回。另见[配置说明书](AGENT_SETUP.md)和[搭建技能](skills/build-agent-memory/SKILL.md) |
 
 Hermes 插件随包提供内核和四类任务的接线，沿用宿主模型与凭据。请使用专属的私人 profile，同一 profile 内的会话会共用长期记忆。不同使用者需要隔离时，分别安装到独立 profile。其他框架需要自己的适配器。项目采用 MIT 许可证，提供记忆这一个组件，聊天界面、模型和消息通道由已有 Agent 提供。
+
+**先核对宿主。** 接口验收以 Hermes 官方源码 `838e3ff` 为基准。PyPI 的 `hermes-agent==0.19.0` 缺少必要接口，即使显示 enabled 也无法使用。安装后用一段合成对话跑 `maintain`，换窗后沿来源编号查回原文。出现 `needs_review` 或 `outcome_unknown` 时按[插件手册](integrations/hermes/README.md)分开处理。
 
 ### 一段经历怎样影响下一次选择
 
@@ -33,7 +35,7 @@ Hermes 插件随包提供内核和四类任务的接线，沿用宿主模型与�
 
 **写过什么、现在怎么看自己、接下来怎么做**是三件事。[self 记录](SELF_MEMORY.md)保留当时视角。[成长档案](AGENT_SELF_PROFILE.md)保留当前的倾向、适用条件、变化和疑问。SOUL 提供稳定身份，MIND 引导回读。新证据只让相关认识暂停使用，其他有效条目照常读回。当前档案可以影响选择，不授予工具权限。
 
-[统一记忆服务](UNIFIED_MEMORY_SERVICE.md)管理来源、调度、保存和恢复，四阶段各有检查点。档案综合由材料触发，直接写入无需再调用一次模型。可选月度回顾默认关闭。Keepalive、主动联系、兴趣和混合向量检索各自独立。随包检索使用词法匹配。既有资料库迁移及个性化业务记录需要另接来源。
+[统一记忆服务](UNIFIED_MEMORY_SERVICE.md)管理来源、调度、保存和恢复，四阶段各有检查点。档案综合由材料触发，直接写入无需再调用一次模型。可选月度回顾默认关闭。Keepalive、主动联系、兴趣和混合向量检索各自独立。默认用 BM25 做全文检索。Hermes 可选接本机嵌入服务，把近期记忆的语义命中与全文结果合并。既有资料库迁移及个性化业务记录需要另接来源。
 
 这套方法起源于基于 [Hermes Agent](https://github.com/NousResearch/hermes-agent) 的陪伴型 Agent 实践。本项目为独立社区实现。公开内容包括机制、空白模板和从零构造的测试，个人数据保存在源码之外。
 
@@ -88,7 +90,7 @@ Hermes 插件随包提供内核和四类任务的接线，沿用宿主模型与�
 
 **可选 DLC：[自动联想记忆](ASSOCIATIVE_MEMORY.md)。** 默认关闭；开启后，以最新用户原话做一次混合查询，关键词和语义各取首批 3 项，去重后最多 6 个原文片段进入本轮请求。它与主动查询共用[混合记忆检索引擎](HYBRID_RETRIEVAL.md)：BM25＋Qwen 嵌入＋常驻 worker，可替换后端。DLC 提供机制、空配置与宿主协议，由采用者接入现有聊天入口。
 
-**基础运行器 `MemoryRuntime`** 提供记忆流水线、通用关系与订正整合、轻量词法检索和三条持久整理通道。`createMemoryHost` 把一个已有 `runTask` 入口映射为提取、归档、整合三种判断。[完整宿主桥](example/existing-agent.mjs)可直接导入；领域专用合并和混合检索仍按协议扩展。
+**基础运行器 `MemoryRuntime`** 提供记忆流水线、通用关系与订正整合、BM25 检索和三条持久整理通道。`createMemoryHost` 把一个已有 `runTask` 入口映射为提取、归档、整合三种判断。[完整宿主桥](example/existing-agent.mjs)可直接导入；领域专用合并和混合检索仍按协议扩展。
 
 `runtime.mjs` 的 `CompanionRuntime` 保留为另选的陪伴扩展，使用 `config/companion-extensions.json`。其中动态状态和主动投递的依赖不适用于基础记忆入口。
 
@@ -161,7 +163,9 @@ npm run verify
 
 Add lasting memory to an agent you already run. The host supplies conversation, identity and judgment. This component connects original sources, experiences, first-person interpretations and later corrections. Each profile starts empty.
 
-**[Download the Hermes plugin v0.3.0](https://github.com/birdisleeee/companion-ai-self-awareness-memory/releases/download/v0.3.0/companion-memory-v0.3.0.zip)** · [Installation](integrations/hermes/README.md) · [Tested scope](HERMES_PLUGIN_ACCEPTANCE.md) · [Architecture](GUIDE.md)
+**[Download the Hermes plugin](https://github.com/birdisleeee/companion-ai-self-awareness-memory/releases)** · [Installation](integrations/hermes/README.md) · [Tested scope](HERMES_PLUGIN_ACCEPTANCE.md) · [Architecture](GUIDE.md)
+
+Use the matching ZIP. Run `python -B companion-memory/manage.py preflight` with the interpreter used by Hermes, then verify registration with `/companion-memory doctor` in a fresh session. Tested against official commit `838e3ff`. PyPI `hermes-agent==0.19.0` lacks required APIs even if enabling succeeds. Check an actual saved source after restart.
 
 - **Hermes with Node.js 20+** — extract the ZIP under the intended private profile’s `plugins/`, run `hermes plugins enable companion-memory` there, reload as directed and check `/companion-memory status` in a new session. All four task adapters use the host model. Sessions in the same profile share memory. Give separate users separate profiles.
 - **Custom agents** — embed [MemoryService](SERVICE_SETUP.md) in Node or connect through its private stdio interface. Other hosts supply identity, source intake, judgments, request loading and scheduling.
@@ -169,7 +173,7 @@ Add lasting memory to an agent you already run. The host supplies conversation, 
 
 [One service](UNIFIED_MEMORY_SERVICE.md) runs incremental extraction, episodic consolidation, knowledge integration and self-profile synthesis with separate checkpoints. After reading both sides, the agent can skip a candidate, retain an experience, author a profile entry directly, or flag material for comparison. Direct writing needs no second judgment. A correction suspends only affected claims. [Self records](SELF_MEMORY.md) preserve the original viewpoint. The [current profile](AGENT_SELF_PROFILE.md) can influence future choices within the host’s stable identity and permissions. MIND guides reading. Optional monthly review is off by default.
 
-This independent project grew out of a companion agent built on [Hermes Agent](https://github.com/NousResearch/hermes-agent). The MIT distribution includes mechanisms, blank templates and synthetic tests. Retrieval is lexical. Vector search, proactive contact, custom domain tools and existing-library imports are separate integrations.
+This independent project grew out of a companion agent built on [Hermes Agent](https://github.com/NousResearch/hermes-agent). The MIT distribution includes mechanisms, blank templates and synthetic tests. Retrieval uses BM25. Hermes can optionally combine it with a local embedding service for recent memories. Dedicated vector indexes, proactive contact, custom domain tools and existing-library imports are separate integrations.
 
 “Self-awareness” here means persistent self-modeling and behavioral continuity: remembering experiences, retaining questions of its own, forming revisable interpretations, and using them later. This is not scientific evidence of subjective consciousness.
 
@@ -220,7 +224,7 @@ Calendar memory, external calendar synchronization, and multi-agent sharing are 
 
 **Optional DLC: [Associative Memory Prefetch](ASSOCIATIVE_MEMORY.md).** Disabled by default. When enabled, it submits the latest original user message as one hybrid query, retrieves up to three keyword and three semantic candidates, and attaches at most six deduplicated source passages to the current request. It shares the [hybrid memory retrieval engine](HYBRID_RETRIEVAL.md) with explicit search: BM25, Qwen embeddings, and a persistent worker, with replaceable backends. The DLC supplies the mechanism, blank configuration, and host contracts for integration into an existing chat entrypoint.
 
-The default **MemoryRuntime** provides staged extraction, full archival, generic relationship/correction integration, lexical retrieval, request-part assembly, and three persistent memory scheduler lanes. [The reusable host bridge](example/existing-agent.mjs) maps one existing task runner to `extract / archive / integrate`. Domain merges and hybrid retrieval remain host integrations.
+The default **MemoryRuntime** provides staged extraction, full archival, generic relationship/correction integration, BM25 retrieval, request-part assembly, and three persistent memory scheduler lanes. [The reusable host bridge](example/existing-agent.mjs) maps one existing task runner to `extract / archive / integrate`. Domain merges and hybrid retrieval remain host integrations.
 
 **Delivery scope:** the offline example runs immediately. The Hermes plugin supplies its host wiring; other agents need adapters for their existing task runner, source recorder, request loading and scheduler. Local npm tarball installation is supported, with no npm-registry release. The Python Hermes bridge reuses the Node core; it is not a separate native Python memory engine. Other languages can reuse the contracts and templates. See [host setup](AGENT_SETUP.md).
 

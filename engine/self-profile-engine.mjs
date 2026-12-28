@@ -198,7 +198,7 @@ export class SelfProfileEngine {
       }
       let plan;
       try { plan = { claims: mergeClaims(state, job.input, job.output) }; }
-      catch (error) { job.status = 'invalid'; return { result: { status: 'needs_review', reason: error.message } }; }
+      catch (error) { job.status = 'invalid'; job.error = error.message; return { result: { status: 'needs_review', reason: error.message } }; }
       for (const req of log.requests ?? []) if (req.status === 'pending' && job.input.requests.some(r => r.memoryId === req.memoryId)) {
         req.status = 'complete'; req.jobId = jobId;
       }
@@ -241,6 +241,7 @@ export class SelfProfileEngine {
       change(this.store, current => {
         const job = current.selfProfile.job;
         check(job?.id === id && expected.includes(job.status), 'PROFILE_JOB_MISMATCH'); job.status = 'invalid';
+        job.error = 'INVALID_SERIALIZABLE_PROFILE_OUTPUT';
         if (typeof output === 'string' && output.length <= this.maxChars) job.rawResponse = output;
         return { result: null };
       });

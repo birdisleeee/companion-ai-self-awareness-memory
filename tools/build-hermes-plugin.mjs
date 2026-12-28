@@ -29,7 +29,7 @@ function copy(relative, destination = relative) {
   fs.writeFileSync(target, bytes, { flag: 'wx' });
   files.push({ path: destination, sha256: crypto.createHash('sha256').update(bytes).digest('hex') });
 }
-for (const file of ['__init__.py', 'journal.py', 'runtime.py', 'manage.py', 'bridge.mjs', 'plugin.yaml', 'README.md']) copy(`integrations/hermes/${file}`, file);
+for (const file of ['__init__.py', 'journal.py', 'semantic.py', 'runtime.py', 'manage.py', 'bridge.mjs', 'plugin.yaml', 'README.md']) copy(`integrations/hermes/${file}`, file);
 copy('LICENSE');
 copy('AGENT_SELF_PROFILE.md', 'core/AGENT_SELF_PROFILE.md');
 const coreFiles = ['memory-runtime.mjs', 'memory-component.mjs', 'memory-service.mjs', 'service/stdio.mjs',

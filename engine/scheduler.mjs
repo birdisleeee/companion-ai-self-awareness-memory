@@ -187,7 +187,8 @@ async function invoke(runtime, lane, row, at, policy) {
       Promise.resolve().then(() => runtime[METHODS[lane]](at, { signal: controller.signal, slotId: row.slotId })),
       new Promise((_, reject) => { timer = setTimeout(() => { controller.abort(); reject(Object.assign(new Error('JOB_TIMEOUT'), { code: 'JOB_TIMEOUT' })); }, policy.jobTimeoutMs); })
     ]);
-    return { status: result?.status === 'failed' ? 'failed' : 'succeeded', outcomeCode: outcomeCode(result) };
+    const stopped = runtime.stopOnFailure && !['complete', 'idle', 'quiet', 'ready'].includes(result?.status);
+    return { status: stopped || result?.status === 'failed' ? 'failed' : 'succeeded', outcomeCode: outcomeCode(result) };
   } catch (error) {
     return { status: error?.code === 'JOB_TIMEOUT' ? 'timed_out' : 'failed', outcomeCode: error?.code === 'JOB_TIMEOUT' ? 'JOB_TIMEOUT' : 'JOB_FAILED' };
   } finally { clearTimeout(timer); }
@@ -242,7 +243,7 @@ export class CompanionScheduler {
       if (dependencyBusy) { results.push({ lane, slotId: slot.slotId, status: 'busy', reason: 'dependency_in_progress' }); continue; }
       const result = await this.runLane(lane, slot, clock);
       results.push(result);
-      if (result.status === 'busy') dependencyBusy = true;
+      if (result.status === 'busy' || (this.runtime.stopOnFailure && ['failed','timed_out'].includes(result.status))) dependencyBusy = true;
       // A completed failure has its own receipt and does not prevent subsequent
       // lanes from using the last valid state. Each invocation is still bounded.
     }

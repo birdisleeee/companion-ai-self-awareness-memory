@@ -48,7 +48,7 @@ class SyntheticLlm:
         elif task == "integrate":
             result = {"links": []}
         else:
-            result = {"claims": [{"id": "synthetic-lesson", "kind": "lesson", "nature": "inference", "text": "Synthetic source-backed tentative lesson.",
+            result = {"claims": [{"id": "synthetic-lesson-" + data["memories"][0]["id"], "kind": "lesson", "nature": "inference", "text": "Synthetic source-backed tentative lesson.",
                                   "memoryIds": [m["id"] for m in data["memories"]],
                                   "sourceRefs": sorted({ref for m in data["memories"] for ref in m["sourceRefs"]})}]}
         return types.SimpleNamespace(parsed={"result": result}, text=json.dumps({"result": result}))
@@ -107,6 +107,28 @@ class PluginTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "BUDGET"):
             journal.start("synthetic-session", "synthetic-turn", "a" * 40001, AT)
         self.assertFalse(journal.finish("synthetic-session", "synthetic-turn", "Synthetic output", AT))
+
+    def test_hook_errors_survive_offline_inspection_and_clear_independently(self):
+        item = self.runtime(ctx=SyntheticContext(auto_maintenance=True))
+        item.hook_result("incoming", ValueError("HOST_SOURCE_BUDGET_EXCEEDED"))
+        item.hook_result("outgoing", ValueError("private exception must stay local"))
+        self.assertNotIn("private exception", json.dumps(item.status()))
+        item.hook_result("outgoing")
+        item.close()
+        command = [sys.executable, "-B", "-X", "utf8", str(ROOT / "integrations/hermes/manage.py"),
+                   "--profile-home", str(self.home), "doctor"]
+        status = json.loads(subprocess.check_output(command))
+        self.assertTrue(status["automaticMaintenance"])
+        self.assertIsNone(status["workerRunning"])
+        self.assertEqual(status["health"], "error")
+        self.assertEqual(status["issues"][0]["reason"], "HOST_SOURCE_BUDGET_EXCEEDED")
+        self.assertTrue(status["sourceHistory"]["outgoing"]["recoveredAt"])
+        self.assertFalse(status["sourceHistory"]["incoming"]["recoveredAt"])
+        again = self.runtime()
+        again.hook_result("incoming")
+        self.assertEqual(again.status()["health"], "ok")
+        self.assertEqual(again.status()["progress"]["sources"], 0)
+        self.assertTrue(again.status()["sourceHistory"]["incoming"]["recoveredAt"])
 
     def test_first_connect_and_restart_reuse_empty_identity(self):
         first = self.runtime()
@@ -355,6 +377,161 @@ finally:r.close()
         self.assertEqual(len(ctx.llm.calls), 3)
         self.assertEqual(len(failed), 1)
         self.assertEqual(item.status()["unresolvedTasks"], [])
+
+    def test_self_profile_negative_receipt_by_task_id_does_not_strand_the_core(self):
+        item = self.runtime()
+        normal = item.ctx.llm.complete_structured
+
+        def uncertain(**kw):
+            if kw["purpose"].endswith(".self_profile"):
+                raise TimeoutError()
+            return normal(**kw)
+
+        item.ctx.llm.complete_structured = uncertain
+        self.record_pair(item)
+        item.maintain(at=AT)
+        task = item.status()["unresolvedTasks"][0]
+        result = {"taskId": task["id"], "status": "not_completed", "receipt": "Synthetic verified cancellation"}
+        with self.assertRaisesRegex(ValueError, "PROFILE_JOB_MISMATCH"):
+            item.reconcile({**result, "jobId": "different-job"})
+        with self.assertRaisesRegex(ValueError, "MISSING_PROVIDER_OUTPUT"):
+            item.reconcile({**result, "status": "completed"})
+        self.assertEqual(item.reconcile(result)["status"], "reconciled")
+        item.ctx.llm.complete_structured = normal
+        self.assertEqual(item.maintain(at=AT)["selfProfile"]["status"], "complete")
+        self.assertEqual(item.status()["health"], "ok")
+
+    def test_invalid_answer_needs_one_ticket_then_recovers_even_with_new_material(self):
+        ctx = SyntheticContext()
+        normal = ctx.llm.complete_structured
+        def typo(**kwargs):
+            value = normal(**kwargs)
+            if kwargs["purpose"].endswith(".archive"):
+                del value.parsed["result"][0]["candidateIds"]
+            return value
+        ctx.llm.complete_structured = typo
+        item = self.runtime(ctx=ctx)
+        self.record_pair(item)
+        first = item.maintain(at=AT)
+        self.assertEqual(first["archive"]["error"], "INVALID_CANDIDATE_REFERENCE")
+        self.assertEqual(len(ctx.llm.calls), 2)
+        self.assertEqual(item.status()["health"], "needs_review")
+        ticket = item.status()["issues"][0]["ticket"]
+        item.close()
+        fixed = self.runtime()
+        self.record_pair(fixed, "later", "synthetic-later")
+        self.assertEqual(fixed.maintain(at="2031-02-03T13:00:00Z")["archive"]["status"], "needs_review")
+        self.assertFalse(fixed.ctx.llm.calls)
+        self.assertEqual(fixed.status()["issues"][0]["ticket"], ticket)
+        with self.assertRaises(Exception):
+            fixed.retry_invalid(ticket + "0")
+        self.assertEqual(fixed.retry_invalid(ticket)["status"], "rearmed")
+        with self.assertRaises(Exception):
+            fixed.retry_invalid(ticket)
+        self.assertEqual(fixed.maintain(at="2031-02-03T14:00:00Z")["archive"]["status"], "complete")
+        fixed.maintain(at="2031-02-03T15:00:00Z")
+        self.assertFalse(fixed.status()["issues"])
+        state = json.loads(next((fixed.directory / "data/agents").glob("*/memory/memory-state.json")).read_text(encoding="utf-8"))
+        self.assertEqual(len(state["memories"]), 4)
+        self.assertEqual(len({m["id"] for m in state["memories"]}), 4)
+        self.assertEqual(len([a for a in state["audit"] if a["type"] == "invalid_answer_rearmed"]), 1)
+
+    def test_controlled_repair_of_remaining_judgments(self):
+        for task in ("extract", "integrate", "self_profile"):
+            with self.subTest(task=task):
+                item = self.runtime(home=self.home / task)
+                good = item.ctx.llm.complete_structured
+                def malformed(**kw):
+                    if kw["purpose"].endswith("." + task):
+                        return types.SimpleNamespace(parsed=None, text="synthetic-broken")
+                    return good(**kw)
+                item.ctx.llm.complete_structured = malformed
+                self.record_pair(item)
+                item.maintain(at=AT)
+                report = item.status()
+                self.assertEqual(report["health"], "needs_review", report)
+                issue = report["issues"][0]
+                self.assertEqual(issue["task"], task)
+                item.ctx.llm.complete_structured = good
+                self.assertEqual(item.retry_invalid(issue["ticket"])["status"], "rearmed")
+                item.maintain(at="2031-02-03T14:00:00Z")
+                self.assertEqual(item.status()["health"], "ok", item.status())
+                self.assertEqual(item.status()["progress"]["profileVersion"], 1)
+                item.close()
+
+    def test_optional_loopback_embeddings_and_fallback(self):
+        from http.server import HTTPServer, BaseHTTPRequestHandler
+        seen = []
+
+        class Handler(BaseHTTPRequestHandler):
+            def log_message(self, *args):
+                pass
+
+            def do_POST(self):
+                texts = json.loads(self.rfile.read(int(self.headers["Content-Length"])))["input"]
+                seen.append((self.path, len(texts), self.headers.get("Authorization")))
+                rows = [{"index": i, "embedding": [1, 0] if "标本盒" in t or t == "container" else [0, 1]}
+                        for i, t in enumerate(texts)]
+                if texts[0] == "broken":
+                    rows[1]["index"] = 0
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(json.dumps({"data": rows[::-1]}).encode())
+
+        server = HTTPServer(("127.0.0.1", 0), Handler)
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        item = self.runtime(ctx=SyntheticContext(embedding_model="synthetic", embedding_port=server.server_port))
+        self.record_pair(item)
+        item.maintain(at=AT)
+        matches = item.search("container")["memories"]
+        self.assertEqual(len(matches), 1)
+        self.assertIn("标本盒", matches[0]["text"])
+        self.assertEqual(seen[0], ("/v1/embeddings", 3, None))
+        self.assertEqual(item.status()["retrieval"]["mode"], "hybrid")
+        self.assertEqual(item.search("broken")["memories"], [])
+        self.assertEqual(item.status()["retrieval"]["semantic"], "fallback")
+        item.journal.set_capture(False)
+        self.assertTrue(item.search("标本盒")["memories"])
+        self.assertEqual(len(seen), 2)
+        item.journal.set_capture(True)
+        item.revoke(matches[0]["sourceRefs"][0])
+        self.assertEqual(item.search("container")["memories"], [])
+        self.assertEqual(seen[-1][1], 2)
+
+    def test_same_cycle_unknown_stops_new_judgments(self):
+        item = self.runtime()
+        def no_answer(**kw):
+            item.ctx.llm.calls.append(kw)
+            raise TimeoutError()
+        item.ctx.llm.complete_structured = no_answer
+        self.record_pair(item)
+        item.maintain(at=AT)
+        self.assertEqual(len(item.ctx.llm.calls), 1)
+        self.assertEqual(item.status()["health"], "outcome_unknown")
+        self.assertFalse(any(i.get("ticket") for i in item.status()["issues"]))
+        with self.assertRaises(Exception):
+            item.retry_invalid("not-a-ticket")
+
+    def test_matching_only_and_separate_capture_switch(self):
+        item = self.runtime()
+        self.record_pair(item)
+        item.maintain(at=AT)
+        self.assertEqual(item.search("missing-zz900")["memories"], [])
+        self.assertNotIn("synthetic-alpha", json.dumps(item.search("unrelated")))
+        match = item.search("标本盒")["memories"][0]
+        item.journal.set_capture(False)
+        self.assertFalse(item.journal.start("session", "turn", "never-capture", AT))
+        item.close()
+        item = self.runtime()
+        self.assertFalse(item.status()["captureEnabled"])
+        self.assertFalse(item.journal.finish("session", "turn", "also-private", AT))
+        self.assertIn("synthetic-alpha", item.recall("标本盒"))
+        item.journal.set_capture(True)
+        self.assertFalse(item.journal.finish("session", "turn", "still-private", AT))
+        item.revoke(match["sourceRefs"][0])
+        self.assertEqual(item.search("标本盒")["memories"], [])
 
     def test_expired_queued_task_does_not_start_a_late_model_judgment(self):
         bridge = Bridge.__new__(Bridge)

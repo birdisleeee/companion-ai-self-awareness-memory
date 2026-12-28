@@ -1,6 +1,6 @@
 {
   "name": "companion-memory-architecture",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "private": true,
   "type": "module",
   "description": "External memory formation and repository governance for existing companion agents; includes a trusted-host unified component.",

@@ -4,7 +4,7 @@ Hybrid Memory Retrieval Engine
 
 这层让主体既能按名字和关键词查资料，也能找回措辞不同、含义接近的经历。它服务于主动查记忆，并可供[自动联想记忆 DLC](ASSOCIATIVE_MEMORY.md)共用。检索结果带回可核对的原文，不把相似度当作事实证明。
 
-**实现范围：宿主适配架构。** 可复用的技术组合是 **BM25 关键词召回＋Qwen3-Embedding-0.6B 语义召回＋常驻检索 worker**；中文分词可用 jieba，向量存储可用 LanceDB，嵌入加载可用 sentence-transformers。采用者可以替换组件并保留同样协议。当前 Node 参考内核仍是轻量词法查找，本仓库不分发这些组件的服务安装包、模型权重或私人索引。
+**实现范围：宿主适配架构。** 可复用的技术组合是 **BM25 关键词召回＋Qwen3-Embedding-0.6B 语义召回＋常驻检索 worker**；中文分词可用 jieba，向量存储可用 LanceDB，嵌入加载可用 sentence-transformers。采用者可以替换组件并保留同样协议。随包内核使用 BM25。Hermes 另有可选的[本机向量查询](integrations/hermes/README.md)，对最近 128 条有效记忆动态计算向量。下文的完整增量索引与常驻进程由宿主另行提供，本仓库不分发这些组件的服务安装包、模型权重或私人索引。
 
 ## 1. 从资料到检索
 

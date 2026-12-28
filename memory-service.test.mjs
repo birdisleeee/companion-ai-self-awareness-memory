@@ -150,9 +150,18 @@ test('source validation still rejects frozen foreign references without regenera
   } });
   FIRST_EVENTS.forEach(e => a.recordEvent(e));
   assert.equal((await a.runStage('incremental_extraction', AT)).status, 'failed');
-  assert.equal((await a.runStage('incremental_extraction', later)).status, 'failed');
+  const hold = await a.runStage('incremental_extraction', later);
+  assert.equal(hold.status, 'needs_review');
+  assert.equal(hold.ticket, a.status().issues[0].ticket);
   assert.equal(calls, 1); assert.equal(a.context('synthetic').memories.length, 0);
   assert.equal(a.connection.runtime.memoryStore.load().extraction.cursor, 0);
+  assert.throws(() => a.retryInvalid('stale', later), /REPAIR_TICKET_UNAVAILABLE/);
+  assert.equal(a.retryInvalid(hold.ticket, later).status, 'rearmed');
+  assert.throws(() => a.retryInvalid(hold.ticket, later), /REPAIR_TICKET_UNAVAILABLE/);
+  await a.runStage('incremental_extraction', later);
+  assert.equal(calls, 2);
+  assert.notEqual(a.status().issues[0].ticket, hold.ticket);
+  assert.equal(a.receipts.entries().filter(r => r.status === 'answered').length, 2);
 });
 
 test('capacity is explicit and confirmed noncompletion permits exactly a fresh fenced attempt', async t => {

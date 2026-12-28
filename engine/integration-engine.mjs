@@ -75,6 +75,10 @@ export class IntegrationEngine {
       let batch = log.batches.find(item => !['complete', 'cancelled'].includes(item.status));
       if (batch?.status === 'prepared') return { unchanged: true, value: { batchId: batch.id, prepared: true } };
       if (batch && Date.parse(batch.leaseUntil ?? '') > Date.parse(at)) return { unchanged: true, value: { status: 'in_progress' } };
+      if (batch && !validSnapshot(state, batch.input)) {
+        batch.status = 'cancelled'; batch.reason = 'source_changed';
+        return { value: { status: 'cancelled', reason: batch.reason } };
+      }
       if (batch && Date.parse(batch.retryAt ?? '') > Date.parse(at)) return { unchanged: true, value: { status: 'backoff' } };
       if (batch && batch.attempts >= p.maxAttempts) return { unchanged: true, value: { status: 'blocked' } };
       if (!batch) {
@@ -97,7 +101,7 @@ export class IntegrationEngine {
       }
       batch.status = 'running'; batch.attempts++; batch.token = crypto.randomUUID(); batch.retryAt = null;
       batch.leaseUntil = new Date(Date.parse(at) + p.callbackTimeoutMs + 1000).toISOString();
-      return { value: { batchId: batch.id, token: batch.token, input: clone(batch.input) } };
+      return { value: { batchId: batch.id, token: batch.token, input: { ...clone(batch.input), ...(batch.repair ? { repair: clone(batch.repair) } : {}) } } };
     });
   }
   commitPrepared(batchId, at, signal) {

@@ -63,11 +63,11 @@ export class MemoryRuntime {
     const integration = await this.integrateOnce(at, options);
     return { extraction, archive, integration };
   }
-  context(query = '', { limit = 8 } = {}) {
+  context(query = '', { limit = 8, semantic } = {}) {
     check(typeof query === 'string' && Number.isInteger(limit) && limit > 0 && limit <= 100, 'INVALID_QUERY');
     for (let attempt = 0; attempt < 3; attempt++) {
       const state = this.memoryStore.load();
-      const hits = query.trim() ? this.pipeline.retrieve(query, { limit }) : [];
+      const hits = query.trim() ? this.pipeline.retrieve(query, { limit, semantic }) : [];
       const ids = new Set(hits.map(item => item.id));
       const links = this.integration.links(state).filter(item => ids.has(item.fromId) || ids.has(item.toId));
       // Carry a correction/update alongside a lexical hit on the older record.

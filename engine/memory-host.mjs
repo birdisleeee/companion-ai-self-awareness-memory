@@ -22,7 +22,10 @@ export function createMemoryHost({ directory, runTask }) {
       background: { USER: profile.USER, MEMORY: profile.MEMORY }, data }, { signal });
     // Hosts may return parsed structured output or a plain JSON string. Markdown
     // fences and arbitrary text are rejected rather than executed or repaired.
-    const result = typeof response === 'string' ? JSON.parse(response) : response;
+    let result = response;
+    if (typeof result === 'string') {
+      try { result = JSON.parse(result); } catch { throw new Error('INVALID_MEMORY_TASK_RESULT'); }
+    }
     check(task === 'integrate' ? result && !Array.isArray(result) && Array.isArray(result.links) : Array.isArray(result), 'INVALID_MEMORY_TASK_RESULT');
     if (task === 'archive') {
       // The model names drafts within this frozen batch. Trusted code owns the

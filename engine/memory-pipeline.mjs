@@ -176,6 +176,7 @@ export class MemoryPipeline {
       check(events.every(e => e?.active && e.scope === this.scope), 'SOURCE_REVOKED');
       const output = await bounded(this.host.extract, { batchId: batch.id, pageIndex: page.index, pageCount: batch.pages.length,
         scope: this.scope, at, events: clone(events), readProof: proof(events),
+        ...(batch.repair ? { repair: clone(batch.repair) } : {}),
         ...(batch.selfOwnerRef ? { selfOwnerRef: batch.selfOwnerRef } : {}) }, p.callbackTimeoutMs, signal);
       abortIf(signal);
       check(Array.isArray(output) && output.length <= p.maxCandidatesPerPage, 'INVALID_EXTRACTION_OUTPUT');
@@ -193,7 +194,7 @@ export class MemoryPipeline {
           }
         }
         current.pages[page.index].status = 'complete'; current.pages[page.index].readProof = proof(events);
-        current.pageIndex++; current.attempts = 0; current.leaseUntil = null;
+        current.pageIndex++; current.attempts = 0; delete current.repair; delete current.error; current.leaseUntil = null;
         current.status = current.pageIndex === current.pages.length ? 'complete' : 'ready';
         if (current.status === 'complete') {
           for (const candidate of state.candidates.filter(c => c.batchId === batch.id && c.status === 'staged')) candidate.status = 'pending';
@@ -248,6 +249,7 @@ export class MemoryPipeline {
       check(candidates.every(c => c?.status === 'pending'), 'CANDIDATE_NOT_PENDING');
       const output = await bounded(this.host.archive, { batchId: batch.id, scope: this.scope, at,
         candidates: clone(candidates), events: clone(events), readProof: clone(batch.readProof),
+        ...(batch.repair ? { repair: clone(batch.repair) } : {}),
         ...(batch.selfOwnerRef ? { selfOwnerRef: batch.selfOwnerRef } : {}),
         ...(batch.profileBrief ? { profileBrief: clone(batch.profileBrief) } : {}),
         pages: pagesOf(events, p.pageSize).map((page, index) => ({ index, events: clone(page), readProof: proof(page) })) }, p.callbackTimeoutMs, signal);
@@ -255,7 +257,7 @@ export class MemoryPipeline {
       check(Array.isArray(output) && output.length <= p.maxMemoriesPerBatch, 'INVALID_ARCHIVE_OUTPUT');
       const sources = new Map(events.map(e => [e.id, e]));
       const items = output.map(item => {
-        check(identifier(item.id), 'INVALID_MEMORY_ID');
+        check(identifier(item?.id), 'INVALID_MEMORY_ID');
         check(Array.isArray(item.candidateIds) && new Set(item.candidateIds).size === item.candidateIds.length &&
           item.candidateIds.every(id => batch.candidateIds.includes(id)), 'INVALID_CANDIDATE_REFERENCE');
         const clean = validateItem(item, sources, p);
@@ -347,30 +349,51 @@ export class MemoryPipeline {
     check(Number.isSafeInteger(afterSeq) && afterSeq >= 0, 'INVALID_CURSOR');
     return clone(this.store.load().deltas.filter(d => d.seq > afterSeq));
   }
-  retrieve(query, { limit = 5, includeEvents = false } = {}) {
+  retrieve(query, { limit = 5, includeEvents = false, semantic } = {}) {
     check(typeof query === 'string' && query.trim().length && Number.isInteger(limit) && limit > 0 && limit <= 100, 'INVALID_QUERY');
     const state = this.store.load();
     const documents = [ ...state.memories.filter(m => m.active).map(m => ({ ...m, kind: 'memory' })),
       ...(includeEvents ? state.events.filter(active).map(e => ({ ...e, kind: 'event', sourceRefs: [e.id] })) : []) ];
-    const terms = tokenize(query), tokenized = documents.map(d => tokenize(d.text));
-    const unique = [...new Set(terms)];
-    return documents.map((doc, index) => {
-      const tokens = tokenized[index], frequency = new Map();
-      for (const term of tokens) frequency.set(term, (frequency.get(term) ?? 0) + 1);
+    // BM25 over the complete active collection. Count document frequencies once per term.
+    const terms = new Set(tokenize(query)), df = new Map();
+    const tokenized = documents.map(d => tokenize(d.text));
+    for (const tokens of tokenized) for (const term of new Set(tokens))
+      if (terms.has(term)) df.set(term, (df.get(term) ?? 0) + 1);
+    const mean = tokenized.reduce((sum, words) => sum + words.length, 0) / documents.length || 1;
+    const lexical = new Map();
+    for (const [index, tokens] of tokenized.entries()) {
+      const frequency = new Map();
+      for (const term of tokens) if (terms.has(term)) frequency.set(term, (frequency.get(term) ?? 0) + 1);
+      const lengthPenalty = 1.2 * (0.25 + 0.75 * tokens.length / mean);
       let score = 0;
-      for (const term of unique) {
-        const tf = frequency.get(term) ?? 0;
-        const df = tokenized.filter(t => t.includes(term)).length;
-        if (tf) score += (1 + Math.log(tf)) * (1 + Math.log((documents.length + 1) / (df + 1)));
+      for (const [term, tf] of frequency) {
+        const n = df.get(term);
+        score += Math.log1p((documents.length - n + 0.5) / (n + 0.5)) * tf * 2.2 / (tf + lengthPenalty);
       }
-      if (doc.text.toLocaleLowerCase().includes(query.toLocaleLowerCase().trim())) score += 2;
+      if (documents[index].text.toLocaleLowerCase().includes(query.toLocaleLowerCase().trim())) score += 2;
+      if (score > 0) lexical.set(index, score);
+    }
+    // External ranking is a hint, never a source of text, permissions or extra IDs.
+    const ranked = semantic?.revision === state.revision && Array.isArray(semantic.ids) ?
+      [...new Set(semantic.ids.slice(0, 128))] : [];
+    const scores = new Map(lexical);
+    if (ranked.length) {
+      const sorted = [...lexical.keys()].sort((a, b) => lexical.get(b) - lexical.get(a));
+      sorted.forEach((index, rank) => scores.set(index, 1 / (61 + rank)));
+      documents.forEach((doc, index) => {
+        const rank = doc.kind === 'memory' ? ranked.indexOf(doc.id) : -1;
+        if (rank >= 0) scores.set(index, (scores.get(index) ?? 0) + 1 / (61 + rank));
+      });
+    }
+    return [...scores].map(([index, score]) => {
+      const doc = documents[index];
       return { id: doc.id, kind: doc.kind, text: doc.text, category: doc.category ?? null,
         epistemicStatus: doc.epistemicStatus ?? 'observed', sourceRefs: clone(doc.sourceRefs), scope: state.scope, score };
-    }).filter(item => item.score > 0).sort((a, b) => b.score - a.score || a.id.localeCompare(b.id)).slice(0, limit);
+    }).sort((a, b) => b.score - a.score || a.id.localeCompare(b.id)).slice(0, limit);
   }
 }
 
-/** Unicode words plus Han bigrams; deliberately a small lexical fallback, not vector search. */
+/** Unicode words plus Han bigrams for BM25. */
 export function tokenize(text) {
   const normalized = text.normalize('NFKC').toLocaleLowerCase();
   const words = normalized.match(/[\p{L}\p{N}]+/gu) ?? [], result = [];
